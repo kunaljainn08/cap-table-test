@@ -14,12 +14,14 @@ Company at founding (name, founders and their shares, ESOP pool %, liquidation s
 ## Outputs
 - Summary cards, Ownership (stacked bars + table), Round Economics (price per share, step-up, effective pre-money after the option pool shuffle), Exit Waterfall (stacked or pari passu, convert-or-preference), How It Works.
 - Hero donut and "pizza story" at the top update live from the user's numbers; hovering or tapping a slice pops it out and shows name, stake, shares and value.
-- Downloads: a designed 3-page A4 PDF report (html2pdf, SVGs converted to images first) and a 5-sheet Excel workbook.
+- Downloads: a designed A4 PDF report (3 pages for up to about 7 rounds; `reportPager` carries anything longer on to extra pages, each page drawn on its own, SVGs converted to images first) and a 5-sheet Excel workbook.
 
 ## Decisions already made (keep these)
-- Opens with a worked example (Example SaaS startup). "Clear & Enter My Own" empties it; "Reset to Example" restores it. Example vs user data is labelled.
+- Opens with a worked example (Example SaaS startup), or with the user's own numbers if they typed some before. "Clear & Enter My Own" empties it; "Reset to Example" restores it. Both ask first when there are user numbers to lose. Example vs user data is labelled.
 - "Get My Results" scrolls to the top and highlights the donut.
-- Light and dark mode via a toggle in the nav; theme remembered in localStorage (only the theme).
+- Light and dark mode via a toggle in the nav; theme remembered in localStorage.
+- The user's numbers are saved in their own browser only (localStorage `capview-numbers-v1`, read back field by field through `clean()`). Nothing is uploaded; the example is never saved.
+- Limits (20% for a mentor, 60% for an ESOP pool) are always said on screen, never applied silently.
 - Sticky nav: section links scroll with an offset so headings aren't hidden on phones; "Open Simulator" shortens to "Simulator" on small screens.
 - "Learn the Concepts" uses fixed round numbers and is not linked to the simulator.
 - Footer line: "No founders were harmed in the making of this website. Diluted, maybe."
