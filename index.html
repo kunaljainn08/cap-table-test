@@ -369,8 +369,6 @@ dialog#ask .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
 .empty-card{display:flex;gap:14px;align-items:center}
 .empty-card svg{flex:none}
 </style>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 </head>
 <body>
 <nav class="site" aria-label="Main">
@@ -807,14 +805,14 @@ function compute(st){
   const rounds=[];let error=null,prevPrice=null;
   st.rounds.forEach((r,i)=>{
     if(error)return;
-    grant(i+1);
     const nm=rname(i),pre=num(r.pre),P=lim(r.pool,MAX_POOL,warn.rounds,`The pool target for ${nm}`);
     const list=(r.investors||[]).map((v,j)=>({name:String(v.name||"").trim()||(j?`${nm} investor ${j+1}`:`${nm} investor`),amt:Math.max(0,num(v.amt))})).filter(v=>v.amt>0),inv=sumBy(list,v=>v.amt);
     if(!(pre>0)||!(inv>0)){error=`Enter the pre-money and investment for ${nm} to include it.`;return}
+    const had=holders.slice();grant(i+1);
     const S0=all(),fBefore=ofFounders()/S0;
     if(S0<=0){error="Enter each founder’s shares first, then the rounds.";return}
     const post=pre+inv,cv=conv.filter(c=>c.at===i+1),sol=solveRound(S0,pool.shares,pre,post,P,cv);
-    if(!sol){error=cv.length?`The SAFEs and notes that convert in ${nm}, with its ESOP pool, come to more than its pre-money. Check the amounts, the caps and the pre-money. This round is left out.`:`The pool target for ${nm} is too large for a round of this size, so this round is left out.`;return}
+    if(!sol){holders.length=0;holders.push(...had);error=cv.length?`The SAFEs and notes that convert in ${nm}, with its ESOP pool, come to more than its pre-money. Check the amounts, the caps and the pre-money. This round is left out.`:`The pool target for ${nm} is too large for a round of this size, so this round is left out.`;return}
     const {p,X}=sol,lp=Math.max(0,num(r.lp)),part=!!r.part;
     const lot=(h,kind,shares,amt,cash)=>{h.shares+=shares;h.invested+=cash;lots.push({h:h.key,name:h.name,cls:i,round:nm,kind,shares,amt,cash,lp,part})};
     pool.shares+=X;
@@ -1416,47 +1414,254 @@ function renderHero(M){
 }
 
 function fileName(ext){return (S.company||"cap_table").replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"_")+"_CapView."+ext}
-function downloadXlsx(){
-  if(!window.XLSX){alert("The Excel export needs an internet connection. Use Save as PDF instead.");return}
-  const M=compute();if(!(M.total>0)){alert("Enter each founder’s shares first, or click Reset to Example.");return}const X=window.XLSX;const wb=X.utils.book_new();
-  const typeName={founder:"Founder",advisor:"Mentor / advisor",pool:"ESOP pool",investor:"Investor"};
-  const live=M.holders.filter(h=>h.shares>0||h.type==="founder");
-  function sheet(rows,widths,fmts){
-    const ws=X.utils.aoa_to_sheet(rows);ws["!cols"]=widths.map(w=>({wch:w}));
-    if(fmts)Object.entries(fmts).forEach(([col,z])=>{for(let r=1;r<rows.length;r++){const ref=X.utils.encode_cell({r,c:+col});if(ws[ref]&&ws[ref].t==="n")ws[ref].z=z}});
-    return ws;
+/* ================= Excel workbook with live formulas ================= */
+// Works the formulas out, so the file also shows its numbers in viewers that do not calculate (phone previews, mail).
+function sheetCalc(cellOf){
+  const memo=new Map(),busy=new Set(),arr=Array.isArray,colNo=s=>[...s].reduce((a,c)=>a*26+c.charCodeAt(0)-64,0);
+  const n=v=>v===true?1:v===false||v==null||v===""?0:+v,each=(a,b,f)=>arr(a)||arr(b)?Array.from({length:arr(a)?a.length:b.length},(_,i)=>f(arr(a)?a[i]:a,arr(b)?b[i]:b)):f(a,b);
+  const same=(a,b)=>typeof a==="string"||typeof b==="string"?String(a==null?"":a).toLowerCase()===String(b==null?"":b).toLowerCase():n(a)===n(b);
+  const OP={"+":(a,b)=>n(a)+n(b),"-":(a,b)=>n(a)-n(b),"*":(a,b)=>n(a)*n(b),"/":(a,b)=>n(a)/n(b),"&":(a,b)=>String(a==null?"":a)+String(b==null?"":b),"=":same,"<>":(a,b)=>!same(a,b),"<":(a,b)=>n(a)<n(b),">":(a,b)=>n(a)>n(b),"<=":(a,b)=>n(a)<=n(b),">=":(a,b)=>n(a)>=n(b)};
+  const nums=a=>a.flat().filter(x=>typeof x==="number");
+  const FN={SUM:a=>nums(a).reduce((s,x)=>s+x,0),MAX:a=>Math.max(...nums(a)),MIN:a=>Math.min(...nums(a)),ABS:a=>Math.abs(n(a[0])),IF:a=>n(a[0])?a[1]:a[2],INDEX:a=>arr(a[0])?a[0][n(a[1])-1]:a[0],SUMPRODUCT:a=>a.reduce((p,x)=>each(p,x,OP["*"])).reduce((s,x)=>s+n(x),0)};
+  FN.SUMPRODUCT=a=>{const p=a.reduce((p,x)=>each(p,x,OP["*"]));return arr(p)?p.reduce((s,x)=>s+n(x),0):n(p)};
+  const TOK=/\s*(?:([A-Z]+)\(|(\d+(?:\.\d+)?)|"((?:[^"]|"")*)"|(?:('[^']+'|[A-Za-z]+)!)?\$?([A-Z]{1,3})\$?(\d+)(?::\$?([A-Z]{1,3})\$?(\d+))?|(<=|>=|<>|[-+*\/&=<>(),]))/y;
+  function run(src,sheet){
+    const t=[];TOK.lastIndex=0;while(TOK.lastIndex<src.length){const m=TOK.exec(src);if(!m)throw new Error("formula: "+src);t.push(m)}
+    let i=0;const op=()=>t[i]&&t[i][9],level=(next,set)=>()=>{let a=next();while(set.includes(op())){const o=t[i++][9];a=each(a,next(),OP[o])}return a};
+    const atom=()=>{const m=t[i++];
+      if(m[1]){const a=[];if(op()===")"){i++;return FN[m[1]](a)}do{a.push(top())}while(t[i++][9]===",");return FN[m[1]](a)}
+      if(m[2]!=null)return +m[2];if(m[3]!=null)return m[3].replace(/""/g,'"');
+      if(m[5]){const sh=m[4]?m[4].replace(/^'|'$/g,""):sheet;if(!m[7])return value(sh,+m[6],colNo(m[5]));const out=[];for(let r=+m[6];r<=+m[8];r++)for(let c=colNo(m[5]);c<=colNo(m[7]);c++)out.push(value(sh,r,c));return out}
+      if(m[9]==="-")return each(0,atom(),OP["-"]);const v=top();i++;return v};
+    const mul=level(atom,["*","/"]),add=level(mul,["+","-"]),cat=level(add,["&"]),top=level(cat,["=","<>","<",">","<=",">="]);
+    return top();
   }
-  // Summary
-  const last=M.rounds[M.rounds.length-1];
-  const fEnd=M.holders.filter(h=>h.type==="founder").reduce((s,h)=>s+h.shares,0)/(M.total||1);
-  const sum=[["CapView: cap table summary",""],["Company",S.company||""],["Prepared",new Date().toLocaleDateString("en-IN")],[],
-    ["Founders' combined stake today",fEnd],["Total raised (₹ cr)",M.rounds.reduce((s,r)=>s+r.inv,0)],["Latest post-money (₹ cr)",last?last.post:""],["Latest price per share (₹)",last?Math.round(last.price):""],["Liquidation seniority",S.seniority==="pari"?"Pari passu":"Stacked, latest round first"]];
-  const ws0=sheet(sum,[34,30]);if(ws0["B5"])ws0["B5"].z="0.0%";X.utils.book_append_sheet(wb,ws0,"Summary");
-  // Cap table
-  const ct=[["Shareholder","Type",...M.stages.map(s=>s.label),"Shares today"]];
-  live.forEach(h=>ct.push([h.name,typeName[h.type],...M.stages.map(st=>{const tot=Object.values(st.shares).reduce((a,b)=>a+b,0)||1;const v=st.shares[h.key];return v!=null?v/tot:""}),Math.round(h.shares)]));
-  ct.push(["Total","",...M.stages.map(()=>1),Math.round(M.total)]);
-  const f1={};M.stages.forEach((_,i)=>f1[2+i]="0.0%");f1[2+M.stages.length]="#,##0";
-  X.utils.book_append_sheet(wb,sheet(ct,[24,18,...M.stages.map(()=>12),14],f1),"Cap table");
-  // Rounds
-  const rd=[["Round","Pre-money (₹ cr)","Investment (₹ cr)","Post-money (₹ cr)","Price per share (₹)","Step-up (x)","Investor stake","New pool shares","Effective pre-money (₹ cr)","Founders before","Founders after"]];
-  M.rounds.forEach(r=>rd.push([r.name,r.pre,r.inv,r.post,Math.round(r.price),r.stepUp?+r.stepUp.toFixed(2):"",r.invPct,Math.round(r.X),+r.effPre.toFixed(2),r.fBefore,r.fAfter]));
-  X.utils.book_append_sheet(wb,sheet(rd,[14,16,16,16,18,11,13,15,22,15,14],{1:"#,##0.0",2:"#,##0.0",3:"#,##0.0",4:"#,##0",6:"0.0%",7:"#,##0",8:"#,##0.0",9:"0.0%",10:"0.0%"}),"Rounds");
-  // Exit
-  const invs=M.holders.filter(h=>h.type==="investor"&&h.shares>0);
-  if(invs.length&&last){
-    const exit=fin(S.exit)&&S.exit>=0?S.exit:last.post;const {out,conv}=waterfall(M,exit,S.seniority);
-    const ex=[["Exit value (₹ cr)",exit],[],["Shareholder","Ownership","Payout (₹ cr)","Share of proceeds","Takes","Return (x)"]];
-    live.filter(h=>h.shares>0).forEach(h=>ex.push([h.name,h.shares/M.total,+(out[h.key]||0).toFixed(2),exit>0?(out[h.key]||0)/exit:0,h.type==="investor"?(h.part?"Preference + shares":conv[h.key]?"Converts":`${h.lp}x preference`):"Common",h.type==="investor"&&h.invested>0?+((out[h.key]||0)/h.invested).toFixed(2):""]));
-    const ws=sheet(ex,[24,12,14,17,20,11],{1:"0.0%",2:"#,##0.00",3:"0.0%"});X.utils.book_append_sheet(wb,ws,"Exit waterfall");
-    const totInv=invs.reduce((s,h)=>s+h.invested,0);
-    const vals=[0.5,1,2,3,5].map(m=>m*totInv).concat([last.post,last.post*2]).filter((v,i,a)=>a.indexOf(v)===i).sort((a,b)=>a-b);
-    const founders=M.holders.filter(h=>h.type==="founder");
-    const se=[["Exit value (₹ cr)","Founders get (₹ cr)","Founders' share","Mentors get (₹ cr)","Investors get (₹ cr)","ESOP gets (₹ cr)"]];
-    vals.forEach(v=>{const w=waterfall(M,v,S.seniority).out;const sumT=t=>M.holders.filter(h=>h.type===t).reduce((s,h)=>s+(w[h.key]||0),0);const fg=sumT("founder");se.push([+v.toFixed(1),+fg.toFixed(2),v>0?fg/v:0,+sumT("advisor").toFixed(2),+sumT("investor").toFixed(2),+(w.pool||0).toFixed(2)])});
-    X.utils.book_append_sheet(wb,sheet(se,[16,18,15,18,19,15],{0:"#,##0.0",1:"#,##0.00",2:"0.0%",3:"#,##0.00",4:"#,##0.00",5:"#,##0.00"}),"Exit sensitivity");
+  function value(sheet,r,c){
+    const k=sheet+"!"+r+","+c;if(memo.has(k))return memo.get(k);
+    const x=cellOf(sheet,r,c);let v=x==null?null:x;if(x&&x.f!=null){if(busy.has(k))throw new Error("formula refers to itself: "+k);busy.add(k);v=run(x.f,sheet);busy.delete(k)}
+    memo.set(k,v);return v;
   }
-  X.writeFile(wb,fileName("xlsx"));
+  return value;
+}
+const INR='[>=10000000]##\\,##\\,##\\,##0;[>=100000]##\\,##\\,##0;#,##0',CRF='#,##0.00',PCF='0.0%',PCD='0.0%;-0.0%;"–"',XF='0.00"x"';
+function buildWorkbook(E){
+  const M=compute(),R=M.rounds.length,wb=new E.Workbook(),all={},C=(n,a)=>{let s="";while(n>0){s=String.fromCharCode(65+(n-1)%26)+s;n=Math.floor((n-1)/26)}return a?"$"+s:s};
+  wb.creator="CapView";wb.created=new Date();wb.calcProperties={fullCalcOnLoad:true};
+  const qn=s=>/^[A-Za-z]+$/.test(s)?s:`'${s}'`;
+  // a sheet: set() writes a value or a formula with a look; at() and to() give references
+  function sheet(name,widths,freeze){
+    const ws=wb.addWorksheet(name,{views:[freeze?{state:"frozen",xSplit:freeze[0],ySplit:freeze[1],showGridLines:false}:{showGridLines:false}],pageSetup:{paperSize:9,orientation:"landscape",fitToPage:true,fitToWidth:1,fitToHeight:0}});
+    widths.forEach((w,i)=>{ws.getColumn(i+1).width=w});const cells=all[name]={};
+    const fill=c=>({type:"pattern",pattern:"solid",fgColor:{argb:"FF"+c}}),line=c=>({style:"thin",color:{argb:"FF"+c}});
+    const LOOK={title:{font:{name:"Calibri",size:18,bold:true,color:{argb:"FF1F3A93"}}},section:{font:{name:"Calibri",size:12.5,bold:true,color:{argb:"FF1F3A93"}},border:{bottom:{style:"medium",color:{argb:"FFE0A030"}}}},head:{font:{name:"Calibri",size:11,bold:true,color:{argb:"FFFFFFFF"}},fill:fill("1F3A93"),alignment:{wrapText:true,vertical:"middle",horizontal:"right"}},input:{font:{name:"Calibri",size:11,color:{argb:"FF0000FF"}},fill:fill("FFF9E5"),border:{bottom:line("E5D9B0"),right:line("E5D9B0")}},total:{font:{name:"Calibri",size:11,bold:true},fill:fill("E6EBF8"),border:{top:line("1F3A93")}},key:{font:{name:"Calibri",size:11,bold:true},fill:fill("E6EBF8")},note:{font:{name:"Calibri",size:10.5,italic:true,color:{argb:"FF5E6B7D"}}},small:{font:{name:"Calibri",size:10,color:{argb:"FF5E6B7D"}}},cell:{font:{name:"Calibri",size:11},border:{bottom:line("EEF1F5")}}};
+    const o={name,ws,
+      set(r,c,v,fmt,look="cell"){cells[r+","+c]=v&&v.f!=null?{f:v.f.split(qn(name)+"!").join("")}:v;const x=ws.getCell(r,c);Object.assign(x,LOOK[look]);if(fmt)x.numFmt=fmt;if(look==="head"&&(c===1||v==="Type"||v==="From"))x.alignment={...LOOK.head.alignment,horizontal:"left"};if(c>1&&(look==="input"&&typeof v==="string"||look==="key"&&v&&v.f))x.alignment={horizontal:"right"};return o},
+      row(r,c,vs,fmt,look){vs.forEach((v,i)=>o.set(r,c+i,v,Array.isArray(fmt)?fmt[i]:fmt,look));return o},
+      pick(r,c,list){ws.getCell(r,c).dataValidation={type:"list",allowBlank:false,formulae:[`"${list.join(",")}"`]}},
+      at:(r,c)=>`${qn(name)}!${C(c,1)}$${r}`,to:(r1,c1,r2,c2)=>`${qn(name)}!${C(c1,1)}$${r1}:${C(c2,1)}$${r2}`};
+    return o;
+  }
+  const f=s=>({f:s});
+  // ---------- what goes in ----------
+  const advs=S.advisors.map((a,j)=>({name:a.name||`Mentor ${j+1}`,pct:clamp(num(a.pct),0,MAX_MENTOR)/100,at:num(a.at)})).filter(a=>a.pct>0&&a.at<=R);
+  const puts=M.rounds.flatMap((r,i)=>r.investors.map(v=>({round:i+1,name:v.name,amt:v.amt}))),notes=M.conv,names=M.holders.filter(h=>h.type==="investor").map(h=>h.name);
+  notes.forEach(c=>{if(!names.some(x=>sameName(x,c.name)))names.push(c.name)});
+  const nF=S.founders.length,nA=advs.length,nI=names.length,nP=puts.length,nC=notes.length,nameNo=x=>names.findIndex(y=>sameName(y,x));
+  const home=sheet("Read me",[34,16,60]);
+  const I=sheet("Inputs",[30,18,16,16,16,16,16,12,16],[0,2]);
+  I.set(1,1,"Inputs",null,"title").set(2,1,"Change the blue cells. Everything else in this file is a formula and follows.",null,"note");
+  let r=4;const sec=(sh,t,w)=>{for(let c=1;c<=w;c++)sh.set(r,c,c===1?t:null,null,"section");r++};
+  sec(I,"Company",3);
+  I.set(r,1,"Company").set(r,2,S.company||"",null,"input");I.ws.getCell(r,2).alignment={horizontal:"left"};const coAt=I.at(r,2);r++;
+  I.set(r,1,"ESOP pool at founding").set(r,2,clamp(num(S.pool0),0,MAX_POOL)/100,PCF,"input");const p0=I.at(r,2);r++;
+  let zUse="";if(!R){I.set(r,1,"ESOP pool given out in a sale").set(r,2,M.use,PCF,"input");zUse=I.at(r,2);r++}r++;
+  sec(I,"Founders",3);I.row(r,1,["Founder","Shares"],null,"head");r++;const fr=r;
+  S.founders.forEach((x,i)=>{I.set(r,1,x.name||`Founder ${i+1}`,null,"input").set(r,2,Math.max(0,num(x.shares)),INR,"input");r++});r++;
+  let ar=0;if(nA){sec(I,"Mentors and advisors",3);I.row(r,1,["Name","Stake","Granted before round no. (0 = at founding)"],null,"head");r++;ar=r;advs.forEach(a=>{I.set(r,1,a.name,null,"input").set(r,2,a.pct,'0.00%',"input").set(r,3,a.at,"0","input");r++});r++}
+  let rr=0,ir=0,pr=0,cr0=0;
+  if(R){
+    sec(I,"Funding rounds",6);I.row(r,1,["Round","Round no.","Pre-money (₹ cr)","ESOP pool target","Liquidation preference (x)","Participating"],null,"head");r++;rr=r;
+    M.rounds.forEach((x,i)=>{I.set(r,1,x.name,null,"input").set(r,2,i+1,"0").set(r,3,x.pre,CRF,"input").set(r,4,x.P,PCF,"input").set(r,5,x.lp,XF,"input").set(r,6,x.part?"Yes":"No",null,"input");I.pick(r,6,["Yes","No"]);r++});r++;
+  }
+  if(nI){
+    sec(I,"Investors",3);I.set(r,1,"Name (used everywhere else)",null,"head");r++;ir=r;names.forEach(x=>{I.set(r,1,x,null,"input");r++});r++;
+    if(nP){sec(I,"Money put in, round by round",3);I.row(r,1,["Investor","Round no.","Amount (₹ cr)"],null,"head");r++;pr=r;
+    puts.forEach(x=>{I.set(r,1,f(I.at(ir+nameNo(x.name),1))).set(r,2,x.round,"0","input").set(r,3,x.amt,CRF,"input");r++});r++}
+    if(nC){sec(I,"SAFEs and convertible notes",9);I.row(r,1,["Investor","Type","Amount (₹ cr)","Valuation cap (₹ cr, 0 = none)","The cap is","Discount","Interest a year","Months","Converts in round no."],null,"head");r++;cr0=r;
+      notes.forEach(c=>{const s=S.conv[c.j];I.set(r,1,f(I.at(ir+nameNo(c.name),1))).set(r,2,c.kind==="note"?"Note":"SAFE",null,"input").set(r,3,c.amt,CRF,"input").set(r,4,c.cap,CRF,"input").set(r,5,c.post?"Post-money":"Pre-money",null,"input").set(r,6,c.d,PCF,"input").set(r,7,c.kind==="note"?Math.max(0,num(s.rate))/100:0,PCF,"input").set(r,8,c.kind==="note"?Math.max(0,num(s.months)):0,"0","input").set(r,9,c.at,"0","input");I.pick(r,2,["SAFE","Note"]);I.pick(r,5,["Post-money","Pre-money"]);r++});
+      I.set(r,1,`A round no. above ${R} means it has not converted yet.`,null,"note");r++}
+  }
+  const inp=(col,k)=>I.at(rr+k-1,col),putCol=c=>I.to(pr,c,pr+nP-1,c),noteCol=c=>I.to(cr0,c,cr0+nC-1,c);
+  // ---------- cap table: shares issued, shares held, ownership ----------
+  const T=sheet("Cap table",[28,16,...Array(R+1).fill(14)],[2,3]),col=s=>3+s,nH=nF+nA+1+nI,stageName=s=>s?f(inp(1,s)):"Founding";
+  T.set(1,1,"Cap table",null,"title").set(2,1,f(coAt),null,"note");
+  const B=[4,4+nH+4,4+2*(nH+4)],kinds=[...Array(nF).fill("Founder"),...Array(nA).fill("Mentor / advisor"),"ESOP pool",...Array(nI).fill("Investor")];
+  const label=i=>i<nF?f(I.at(fr+i,1)):i<nF+nA?f(I.at(ar+i-nF,1)):i===nF+nA?"ESOP pool":f(I.at(ir+i-nF-nA-1,1));
+  const cell=(b,i,s)=>T.at(B[b]+1+i,col(s)),span=(b,i,j,s)=>T.to(B[b]+1+i,col(s),B[b]+1+j,col(s)),totalAt=(b,s)=>T.at(B[b]+1+nH,col(s)),POOL=nF+nA;
+  ["New shares issued","Shares held after each round","Ownership after each round"].forEach((t,b)=>{
+    T.row(B[b],1,[t,"Type",...Array.from({length:R+1},(_,s)=>stageName(s))],null,"head");
+    for(let i=0;i<nH;i++)T.set(B[b]+1+i,1,label(i)).set(B[b]+1+i,2,kinds[i],null,"small");
+    T.set(B[b]+1+nH,1,"Total",null,"total").set(B[b]+1+nH,2,null,null,"total");
+  });
+  // ---------- rounds ----------
+  const K=R?sheet("Rounds",[36,50,...Array(R).fill(15)],[2,4]):null,kc=s=>2+s,kr={};
+  const X=nC?sheet("SAFE math",[24,15,15,15,15,15,15,15,14,16,15,15]):null;
+  const blockAt=s=>4+nC+3+(s-1)*(2*nC+9),sharesIn=s=>X.to(blockAt(s)+nC+8,3,blockAt(s)+2*nC+7,3); // round s: title, header, nC+5 steps, header, nC holders, a gap
+  const keys=["pre","inv","post","S0","pool0","P","p","price","step","X",...(nC?["conv"]:[]),"N","S1","own","poolPct","eff","fb","fa",...(nC?["y","z"]:[])];
+  keys.forEach((k,i)=>{kr[k]=5+i});const at=(k,s)=>K.at(kr[k],kc(s)),line=k=>K.to(kr[k],kc(1),kr[k],kc(R));
+  for(let s=0;s<=R;s++){
+    for(let i=0;i<nH;i++){
+      let v=null;
+      if(i<nF)v=s?null:f(I.at(fr+i,2));
+      else if(i<POOL){const a=ar+i-nF,above=i>nF?`+SUM(${span(0,nF,i-1,s)})`:"";v=f(`IF(${I.at(a,3)}=${s},${I.at(a,2)}/(1-${I.at(a,2)})*(${s?totalAt(1,s-1):`SUM(${span(0,0,nF-1,0)})+${cell(0,POOL,0)}`}${above}),0)`)}
+      else if(i===POOL)v=s?f(at("X",s)):f(`${p0}*SUM(${span(0,0,nF-1,0)})/(1-${p0})`);
+      else if(s){const nm=I.at(ir+i-POOL-1,1);v=f(`SUMPRODUCT((${putCol(1)}=${nm})*(${putCol(2)}=${s})*${putCol(3)})/${at("p",s)}${nC?`+SUMPRODUCT((${noteCol(1)}=${nm})*${sharesIn(s)})`:""}`)}
+      T.set(B[0]+1+i,col(s),v,INR);
+      T.set(B[1]+1+i,col(s),f(s?`${cell(1,i,s-1)}+${cell(0,i,s)}`:cell(0,i,0)),INR);
+      T.set(B[2]+1+i,col(s),f(`${cell(1,i,s)}/${totalAt(1,s)}`),PCD);
+    }
+    [INR,INR,PCF].forEach((fm,b)=>T.set(B[b]+1+nH,col(s),f(`SUM(${span(b,0,nH-1,s)})`),fm,"total"));
+  }
+  const foundersRow=B[2]+2+nH;T.set(foundersRow,1,"Founders together",null,"key").set(foundersRow,2,null,null,"key");
+  for(let s=0;s<=R;s++)T.set(foundersRow,col(s),f(`SUM(${span(2,0,nF-1,s)})`),PCF,"key");
+  const foundersHeld=s=>`SUM(${span(1,0,nF-1,s)})`,mentorsHeld=s=>nA?`SUM(${span(1,nF,POOL-1,s)})`:"0";
+  /* finds a round price when SAFEs and notes convert: start high, pick cap or discount for each holder, work the price out, repeat.
+     The choices stop changing after a few steps, so there is no circular reference. */
+  function solver(top,title,roundNo,q){
+    const steps=nC+4,nt=c=>X.to(5,c,4+nC,c);X.set(top,1,title,null,"section");for(let c=2;c<=8;c++)X.set(top,c,null,null,"section");
+    X.row(top+1,1,["Step","Price per share (₹ cr)","Value incl. SAFEs","Value incl. new ESOP","ESOP top-up (1 = yes)","At the discount","At a pre-money cap","At a post-money cap"],null,"head");
+    for(let i=0;i<=steps;i++){const a=top+2+i,g=(c,j=a)=>X.at(j,c),b=a-1,add=`${g(5,b)}*${q.P}*${q.post}`,s1=`(${q.S0}-${g(5,b)}*${q.pool0})`;
+      X.set(a,1,i,"0");
+      X.set(a,2,f(i?`(${q.pre}-${add}-(${g(6,b)}+${g(7,b)}*${add})/(1-${g(8,b)}))/((${q.S0}+${g(7,b)}*${s1})/(1-${g(8,b)})+${s1}-${q.S0})`:`${q.pre}/${q.S0}`),"0.0000000000");
+      X.set(a,4,f(i?`${g(2)}*${s1}+${add}`:q.pre),"#,##0.0000");
+      X.set(a,3,f(i?`(${g(2)}*${q.S0}+${g(6,b)}+${g(7,b)}*${g(4)})/(1-${g(8,b)})`:q.pre),"#,##0.0000");
+      X.set(a,5,f(`IF(${q.P}*${q.post}>${g(2)}*${q.pool0},1,0)`),"0");
+      const use=`(${nt(4)}>0)*(((${nt(5)}*${g(3)}+(1-${nt(5)})*${g(4)})*(1-${nt(6)}))>${nt(4)})`,mine=`(${nt(2)}=${roundNo})`;
+      X.set(a,6,f(`SUMPRODUCT(${mine}*(1-${use})*${nt(3)}*${nt(7)})`),"#,##0.0000");
+      X.set(a,7,f(`SUMPRODUCT(${mine}*${use}*(1-${nt(5)})*${nt(3)}*${nt(8)})`),"0.000000");
+      X.set(a,8,f(`SUMPRODUCT(${mine}*${use}*${nt(5)}*${nt(3)}*${nt(8)})`),"0.000000");
+    }
+    // the shares each holder gets in this round
+    const e=top+2+steps,h=e+2,[p,y,z]=[2,3,4].map(c=>X.at(e,c));X.row(h-1,1,["Shares in this round","Uses the cap (1 = yes)","Shares"],null,"head");
+    for(let j=0;j<nC;j++){const g=c=>X.at(5+j,c),v=`(${g(5)}*${y}+(1-${g(5)})*${z})`;
+      X.set(h+j,1,f(g(1))).set(h+j,2,f(`IF(${g(2)}=${roundNo},IF(${g(4)}>0,IF(${v}*(1-${g(6)})>${g(4)},1,0),0),0)`),"0").set(h+j,3,f(`IF(${g(2)}=${roundNo},IF(${X.at(h+j,2)}=1,${g(3)}*${g(8)}*${v},${g(3)}*${g(7)})/${p},0)`),INR)}
+    return {p,y,z,cap:j=>X.at(h+j,2),share:j=>X.at(h+j,3),shares:X.to(h,3,h+nC-1,3),next:h+nC+1};
+  }
+  let xr=0;const sols=[];
+  if(X){
+      X.set(1,1,"SAFEs and notes: how the price is found",null,"title").set(2,1,"Each holder gets the better of the cap and the discount. That choice depends on the price, and the price on the choices, so the steps below try them from a high price downwards.",null,"note");
+      X.row(4,1,["Investor","Converts in round no.","Amount that converts (₹ cr)","Cap (₹ cr)","Post-money cap (1 = yes)","Discount","1 ÷ (1 − discount)","1 ÷ cap","Uses the cap (1 = yes)","Shares","Price paid (₹)","Round price (₹)"],null,"head");
+      xr=blockAt(1);
+    }
+  if(R){
+    K.set(1,1,"Round economics",null,"title").set(2,1,"₹ crore unless it says otherwise.",null,"note");
+    K.row(4,1,["","How it is worked out",...Array.from({length:R},(_,i)=>stageName(i+1))],null,"head");K.ws.getCell(4,2).alignment={horizontal:"left",vertical:"middle"};
+    const say={pre:["Pre-money","Inputs"],inv:["New money","All investors in the round"],post:["Post-money","Pre-money + new money"],S0:["Shares before the round","Cap table, with mentor grants before the round"],pool0:["ESOP shares before the round","Cap table"],P:["ESOP pool target","Inputs, as a share of the company after the round"],p:["Price per share (₹ crore)",nC?"SAFE math":"Pre-money ÷ (shares before + new ESOP shares)"],price:["Price per share (₹)","× 1,00,00,000"],step:["Step-up","Price ÷ price of the previous round"],X:["New ESOP shares","Top up the pool to its target, before the new money"],conv:["Shares from SAFEs and notes","SAFE math"],N:["Shares for the new money","New money ÷ price"],S1:["Shares after the round","Everything added up"],own:["New investors own","New money ÷ post-money"],poolPct:["ESOP pool after the round","ESOP shares ÷ shares after the round"],eff:["Effective pre-money","Shares before the round × price"],fb:["Founders before","Founders’ shares ÷ shares before the round"],fa:["Founders after","Founders’ shares ÷ shares after the round"],y:["Value incl. SAFEs, before ESOP top-up","SAFE math, used for post-money caps"],z:["Value incl. new ESOP, before SAFEs","SAFE math, used for pre-money caps"]};
+    const fm={pre:CRF,inv:CRF,post:CRF,S0:INR,pool0:INR,P:PCF,p:"0.0000000000",price:INR,step:XF,X:INR,conv:INR,N:INR,S1:INR,own:PCF,poolPct:PCF,eff:CRF,fb:PCF,fa:PCF,y:"#,##0.0000",z:"#,##0.0000"},look={eff:"key",fa:"key",price:"key"};
+    keys.forEach(k=>K.set(kr[k],1,say[k][0],null,look[k]||"cell").set(kr[k],2,say[k][1],null,look[k]||"small"));
+    for(let s=1;s<=R;s++){
+      const q=Object.fromEntries(["pre","post","P","S0","pool0"].map(k=>[k,at(k,s)]));let sol=null;if(X){sol=sols[s]=solver(xr,`Round ${s}`,s,q);if(sol.shares!==sharesIn(s))throw new Error("layout");xr=sol.next}
+      const v={pre:inp(3,s),inv:`SUMPRODUCT((${putCol(2)}=${s})*${putCol(3)})`,post:`${at("pre",s)}+${at("inv",s)}`,S0:`${totalAt(1,s-1)}${nA?`+SUM(${span(0,nF,POOL-1,s)})`:""}`,pool0:cell(1,POOL,s-1),P:inp(4,s),
+        p:sol?sol.p:`${at("pre",s)}/(${at("S0",s)}+${at("X",s)})`,price:`${at("p",s)}*${CR}`,step:s>1?`${at("p",s)}/${at("p",s-1)}`:null,
+        X:sol?`MAX(0,${at("P",s)}*${at("post",s)}/${at("p",s)}-${at("pool0",s)})`:`MAX(0,(${at("P",s)}*${at("S0",s)}*${at("post",s)}/${at("pre",s)}-${at("pool0",s)})/(1-${at("P",s)}*${at("post",s)}/${at("pre",s)}))`,
+        conv:sol?`SUM(${sol.shares})`:null,N:`${at("inv",s)}/${at("p",s)}`,S1:totalAt(1,s),own:`${at("N",s)}/${at("S1",s)}`,poolPct:cell(2,POOL,s),eff:`${at("S0",s)}*${at("p",s)}`,fb:`${foundersHeld(s-1)}/${at("S0",s)}`,fa:T.at(foundersRow,col(s)),y:sol&&sol.y,z:sol&&sol.z};
+      keys.forEach(k=>K.set(kr[k],kc(s),v[k]?f(v[k]):null,fm[k],look[k]||"cell"));
+    }
+  }
+  if(X)notes.forEach((c,j)=>{const q=5+j,g=k=>I.at(cr0+j,k),over=k=>sols.filter(Boolean).map(x=>x[k](j)).join("+")||"0";
+      X.set(q,1,f(g(1))).set(q,2,f(g(9)),"0").set(q,3,f(`${g(3)}*(1+IF(${g(2)}="Note",${g(7)}*${g(8)}/12,0))`),"#,##0.0000").set(q,4,f(g(4)),CRF).set(q,5,f(`IF(${g(5)}="Post-money",1,0)`),"0").set(q,6,f(g(6)),PCF).set(q,7,f(`1/(1-${X.at(q,6)})`),"0.0000").set(q,8,f(`IF(${X.at(q,4)}>0,1/${X.at(q,4)},0)`),"0.000000")
+       .set(q,9,f(over("cap")),"0").set(q,10,f(over("share")),INR)
+       .set(q,11,f(`IF(${X.at(q,10)}>0,${X.at(q,3)}/${X.at(q,10)}*${CR},0)`),INR).set(q,12,f(R?`IF(${X.at(q,10)}>0,INDEX(${line("price")},${X.at(q,2)}),0)`:"0"),INR)});
+  // ---------- exit: every block of preference shares, then every shareholder ----------
+  // what one common share gets at a sale price: blocks convert once the price passes their own threshold
+  const each=(E,b,common)=>`MAX(0,${E}-SUMPRODUCT(${b.claim}*(1-(${b.part}=0)*(${E}>${b.pass}))))/(${common}+SUMPRODUCT(${b.shares}*(1-(${b.part}=0)*(${E}<=${b.pass}))))`;
+  const passes=(a,b,common)=>`SUMPRODUCT((${b.part}=1)*${b.claim})+SUMPRODUCT((${b.part}=0)*(${b.per}>=${a})*${b.claim})+${a}*(${common}+SUMPRODUCT((${b.part}=1)*${b.shares})+SUMPRODUCT((${b.part}=0)*(${b.per}<${a})*${b.shares}))`;
+  let Z=null,W=null,zTot=0,zCom="";
+  if(R){
+    const nB=nP+nC,lastS=R;Z=sheet("Exit",[28,13,15,14,15,13,13,15,15,16,12,15,15,15,15]);
+    Z.set(1,1,"Who gets paid in a sale",null,"title").set(2,1,"Change the three blue cells to test another sale.",null,"note");
+    Z.set(4,1,"Sale price (₹ cr)").set(4,2,exitOf(M),CRF,"input").set(5,1,"ESOP pool given out").set(5,2,M.use,PCF,"input").set(6,1,"Who is paid first").set(6,2,M.seniority==="pari"?"All equal":"Latest first",null,"input");Z.pick(6,2,["Latest first","All equal"]);
+    Z.ws.getCell(5,3).value="Options never given out are cancelled.";Z.ws.getCell(6,3).value="Latest first = stacked. All equal = pari passu.";[5,6].forEach(q=>{Z.ws.getCell(q,3).font={name:"Calibri",size:10,italic:true,color:{argb:"FF5E6B7D"}}});
+    const E0=Z.at(4,2);zUse=Z.at(5,2);const sen=Z.at(6,2),t1=10+nH+4,b0=t1+2;zTot=10+nH;
+    const c=(k)=>Z.to(b0,k,b0+nB-1,k);W={shares:c(4),claim:c(8),part:c(7),per:c(9),pass:c(10)};
+    const comRow=b0+nB+1;zCom=Z.at(comRow,2);
+    // shareholders
+    r=8;sec(Z,"What each shareholder gets",7);Z.row(r,1,["Shareholder","Owns","Gets (₹ cr)","Share of the sale","Put in (₹ cr)","Return"],null,"head");
+    for(let i=0;i<nH;i++){const q=10+i,nm=Z.at(q,1),held=cell(1,i,lastS),inv=i>POOL;
+      Z.set(q,1,label(i)).set(q,2,f(cell(2,i,lastS)),PCF).set(q,3,f(inv?`SUMPRODUCT((${c(1)}=${nm})*${c(15)})`:`${held}${i===POOL?`*${zUse}`:""}*${Z.at(comRow+3,2)}`),CRF,"key").set(q,4,f(`IF(${E0}>0,${Z.at(q,3)}/${E0},0)`),PCF);
+      Z.set(q,5,inv?f(`SUMPRODUCT((${c(1)}=${nm})*(${c(4)}>0)*${c(5)})`):null,CRF).set(q,6,inv?f(`IF(${Z.at(q,5)}>0,${Z.at(q,3)}/${Z.at(q,5)},0)`):null,XF)}
+    Z.set(zTot,1,"Total",null,"total").set(zTot,2,f(`SUM(${Z.to(10,2,zTot-1,2)})`),PCF,"total").set(zTot,3,f(`SUM(${Z.to(10,3,zTot-1,3)})`),CRF,"total").set(zTot,4,f(`SUM(${Z.to(10,4,zTot-1,4)})`),PCF,"total").set(zTot,5,f(`SUM(${Z.to(10,5,zTot-1,5)})`),CRF,"total").set(zTot,6,null,null,"total");
+    // blocks
+    r=t1;sec(Z,"How it is worked out: every block of preference shares",15);
+    Z.row(r,1,["Investor","Round no.","From","Shares","Money put in (₹ cr)","Preference (x)","Participating (1 = yes)","Preference (₹ cr)","Preference per share (₹ cr)","Converts in sales above (₹ cr)","Converts (1 = yes)","Claims first (₹ cr)","Paid first (₹ cr)","Shares in the rest","Total (₹ cr)"],null,"head");
+    for(let i=0;i<nB;i++){const q=b0+i,g=k=>Z.at(q,k),isNote=i>=nP,src=isNote?cr0+i-nP:pr+i,rd=g(2),inR=`${rd}<=${R}`,money=isNote?X.at(5+i-nP,3):I.at(src,3);
+      Z.set(q,1,f(I.at(src,1))).set(q,2,f(I.at(src,isNote?9:2)),"0").set(q,3,isNote?f(I.at(src,2)):"Round",null,"small").set(q,4,f(isNote?X.at(5+i-nP,10):`${money}/INDEX(${line("p")},${rd})`),INR).set(q,5,f(I.at(src,3)),CRF);
+      Z.set(q,6,f(`IF(${inR},INDEX(${I.to(rr,5,rr+R-1,5)},${rd}),0)`),XF).set(q,7,f(`IF(${inR},IF(INDEX(${I.to(rr,6,rr+R-1,6)},${rd})="Yes",1,0),0)`),"0").set(q,8,f(`IF(${g(4)}>0,${money}*${g(6)},0)`),CRF).set(q,9,f(`IF(${g(4)}>0,${g(8)}/${g(4)},0)`),"0.0000000000");
+      Z.set(q,10,f(passes(g(9),W,zCom)),CRF).set(q,11,f(`IF(${g(7)}=1,0,IF(${g(8)}=0,1,IF(${E0}>${g(10)},1,0)))`),"0").set(q,12,f(`${g(8)}*(1-${g(11)})`),CRF);
+      const tier=`SUMPRODUCT((${c(2)}=${rd})*${c(12)})`,sum=`SUM(${c(12)})`;
+      Z.set(q,13,f(`IF(${g(12)}=0,0,IF(${sen}="All equal",MIN(${E0},${sum})*${g(12)}/${sum},MIN(MAX(0,${E0}-SUMPRODUCT((${c(2)}>${rd})*${c(12)})),${tier})*${g(12)}/${tier}))`),CRF).set(q,14,f(`${g(4)}*IF(${g(7)}=1,1,${g(11)})`),INR).set(q,15,f(`${g(13)}+${g(14)}*${Z.at(comRow+3,2)}`),CRF,"key")}
+    Z.set(comRow,1,"Founders, mentors and ESOP shares paid").set(comRow,2,f(`${foundersHeld(lastS)}+${mentorsHeld(lastS)}+${cell(1,POOL,lastS)}*${zUse}`),INR);
+    Z.set(comRow+1,1,"Left after preferences (₹ cr)").set(comRow+1,2,f(`${E0}-SUM(${c(13)})`),CRF).set(comRow+2,1,"Shares that split it").set(comRow+2,2,f(`${zCom}+SUM(${c(14)})`),INR).set(comRow+3,1,"Each share gets (₹ cr)",null,"key").set(comRow+3,2,f(`IF(${Z.at(comRow+2,2)}>0,${Z.at(comRow+1,2)}/${Z.at(comRow+2,2)},0)`),"0.0000000000","key");
+    // other sale prices
+    r=comRow+6;sec(Z,"How the split changes with the sale price",7);Z.row(r,1,["Sale price","₹ cr","Founders get (₹ cr)","Founders’ share","Mentors get (₹ cr)","ESOP gets (₹ cr)","Investors get (₹ cr)"],null,"head");r++;
+    const V=saleValues(M),putIn=`SUM(${Z.to(10,5,zTot-1,5)})`,post=at("post",R),list=[[.5,"m"],[1,"m"],[2,"m"],[3,"m"],[5,"m"],[1,"p"],[2,"p"]].map(([k,t])=>({k,t,v:k*(t==="m"?V.put:V.last.post)})).filter((x,i,a)=>a.findIndex(y=>Math.abs(y.v-x.v)<1e-9)===i).sort((a,b)=>a.v-b.v);
+    list.forEach(x=>{const e=Z.at(r,2),s=each(e,W,zCom);Z.set(r,1,x.t==="m"?`${x.k}x the money raised`:x.k===1?"Latest post-money":"2x latest post-money").set(r,2,f(`${x.k}*${x.t==="m"?putIn:post}`),CRF).set(r,3,f(`${s}*${foundersHeld(lastS)}`),CRF,"key").set(r,4,f(`IF(${e}>0,${Z.at(r,3)}/${e},0)`),PCF).set(r,5,f(`${s}*${mentorsHeld(lastS)}`),CRF).set(r,6,f(`${s}*${cell(1,POOL,lastS)}*${zUse}`),CRF).set(r,7,f(`${e}-${Z.at(r,3)}-${Z.at(r,5)}-${Z.at(r,6)}`),CRF);r++});
+  }
+  // ---------- two offers ----------
+  const C2=offerFilled(S.cmp.A)&&offerFilled(S.cmp.B)&&!(M.error&&!num(S.cmp.at))?compareOffers(S):null;
+  if(C2&&C2.ok){
+    const keep=C2.A.at?C2.A.at-1:R,now=keep+1,O=sheet("Offers",[46,18,18,4,14,14,12,16,16,4,14,14,12,16,16],[1,3]),conv=nC>0,nB=nP+nC+1;
+    O.set(1,1,`Two offers for ${C2.A.name}`,null,"title").set(2,1,"Change the blue cells to test other terms.",null,"note").row(3,1,["","Offer A","Offer B"],null,"head");
+    const rows=["Investor","Pre-money (₹ cr)","New money (₹ cr)","ESOP pool target","Liquidation preference (x)","Participating","Post-money (₹ cr)","Shares before the round","ESOP shares before the round","Founders’ shares","Mentors’ shares","Price per share (₹ cr)","New ESOP shares","Shares from SAFEs and notes","Shares for the new money","Shares after the round"],o0=4;
+    rows.forEach((t,i)=>O.set(o0+i,1,t));const M0=o0+rows.length+1,say=["Founders own after the round","Effective pre-money (₹ cr)","Price per share (₹)","New investor owns","ESOP pool after the round","Paid back first in a sale (₹ cr)","The preference matters in sales below (₹ cr)"];
+    for(let k=1;k<=3;k++)O.set(M0-1,k,k===1?"Result":null,null,"section");say.forEach((t,i)=>O.set(M0+i,1,t,null,"key"));
+    const S0=M0+say.length+1;for(let k=1;k<=3;k++)O.set(S0,k,k===1?"What the founders get (₹ cr)":null,null,"section");O.row(S0+1,1,["Sale price (₹ cr)","Offer A","Offer B"],null,"head");
+    const w0=4;O.set(2,5,"How the sale is worked out: blocks of preference shares under each offer",null,"note");
+    ["A","B"].forEach((k,n)=>{const o=S.cmp[k],c=2+n,g=i=>O.at(o0+i,c),t=5+n*6,ot=C2[k];
+      O.set(o0,c,String(o.investor||"").trim()||`Offer ${k} investor`,null,"input").set(o0+1,c,ot.r.pre,CRF,"input").set(o0+2,c,ot.r.inv,CRF,"input").set(o0+3,c,ot.r.P,PCF,"input").set(o0+4,c,ot.r.lp,XF,"input").set(o0+5,c,ot.r.part?"Yes":"No",null,"input");O.pick(o0+5,c,["Yes","No"]);
+      O.set(o0+6,c,f(`${g(1)}+${g(2)}`),CRF).set(o0+7,c,f(C2.A.at?at("S0",now):totalAt(1,R)),INR).set(o0+8,c,f(cell(1,POOL,keep)),INR).set(o0+9,c,f(foundersHeld(keep)),INR).set(o0+10,c,f(nA?(C2.A.at?`${mentorsHeld(keep)}+SUM(${span(0,nF,POOL-1,now)})`:mentorsHeld(keep)):"0"),INR);
+      let sol=null;if(conv){sol=solver(xr,`Offer ${k}`,now,{pre:g(1),post:g(6),P:g(3),S0:g(7),pool0:g(8)});xr=sol.next}
+      O.set(o0+11,c,f(sol?sol.p:`${g(1)}/(${g(7)}+${g(12)})`),"0.0000000000").set(o0+12,c,f(sol?`MAX(0,${g(3)}*${g(6)}/${g(11)}-${g(8)})`:`MAX(0,(${g(3)}*${g(7)}*${g(6)}/${g(1)}-${g(8)})/(1-${g(3)}*${g(6)}/${g(1)}))`),INR);
+      const b={shares:O.to(w0,t,w0+nB-1,t),claim:O.to(w0,t+1,w0+nB-1,t+1),part:O.to(w0,t+2,w0+nB-1,t+2),per:O.to(w0,t+3,w0+nB-1,t+3),pass:O.to(w0,t+4,w0+nB-1,t+4)},common=`(${g(9)}+${g(10)}+(${g(8)}+${g(12)})*${zUse})`,part=`IF(${g(5)}="Yes",1,0)`;
+      O.row(w0-1,t,[`Shares (${k})`,"Preference (₹ cr)","Participating","Preference per share","Converts in sales above"],null,"head");
+      for(let i=0;i<nB;i++){const q=w0+i,e=(x)=>O.at(q,t+x),note=i>=nP&&i<nP+nC,j=i-nP;let sh,cl,pa;
+        if(i===nB-1){sh=g(14);cl=`${g(2)}*${g(4)}`;pa=part}
+        else if(!R){sh=sol.share(j);cl=`IF(${sh}>0,${X.at(5+j,3)}*${g(4)},0)`;pa=part}
+        else{const z=x=>Z.at(Z_b0()+i,x),old=`${z(2)}<=${keep}`;
+          if(note){const turn=`${z(2)}=${now}`;sh=`IF(${old},${z(4)},${sol.share(j)})`;cl=`IF(${old},${z(8)},IF(${turn},${X.at(5+j,3)}*${g(4)},0))`;pa=`IF(${turn},${part},${z(7)})`}
+          else{sh=`IF(${old},${z(4)},0)`;cl=`IF(${old},${z(8)},0)`;pa=z(7)}}
+        O.set(q,t,f(sh),INR).set(q,t+1,f(cl),CRF).set(q,t+2,f(pa),"0").set(q,t+3,f(`IF(${e(0)}>0,${e(1)}/${e(0)},0)`),"0.0000000000").set(q,t+4,f(passes(e(3),b,common)),CRF)}
+      O.set(o0+13,c,f(conv?`SUM(${sol.shares})`:"0"),INR).set(o0+14,c,f(`${g(2)}/${g(11)}`),INR).set(o0+15,c,f(`${g(7)}+${g(12)}+${g(13)}+${g(14)}`),INR);
+      const res=[[`${g(9)}/${g(15)}`,PCF],[`${g(7)}*${g(11)}`,CRF],[`${g(11)}*${CR}`,INR],[`${g(14)}/${g(15)}`,PCF],[`(${g(8)}+${g(12)})/${g(15)}`,PCF],[`${g(2)}*${g(4)}`,CRF],[`IF(${g(5)}="Yes","Every sale",IF(${g(4)}=0,0,${O.at(w0+nB-1,t+4)}))`,CRF]];
+      res.forEach(([x,fm],i)=>O.set(M0+i,c,f(x),fm,"key"));
+      C2.sales.forEach((x,i)=>{const q=S0+2+i;if(!n)O.set(q,1,x.E,CRF,"input");O.set(q,c,f(`${each(O.at(q,1),b,common)}*${g(9)}`),CRF)});
+    });
+    O.set(S0+2+C2.sales.length,1,"Each share gets the same after preferences are paid; a block converts when that is worth more than its preference.",null,"note");
+  }
+  function Z_b0(){return 10+nH+4+2}
+  if(X)X.ws.orderNo=99; // the working comes last
+  // ---------- first page ----------
+  home.set(1,1,"CapView workbook",null,"title").set(2,1,f(coAt),null,"note");
+  const lastS=R,ok=(r0,t,x)=>home.set(r0,1,t).set(r0,2,f(`IF(${x},"OK","Check")`),null,"key");r=4;
+  sec(home,"Today",3);[["Founders own",T.at(foundersRow,col(lastS)),PCF],...(R?[["Latest post-money (₹ cr)",at("post",R),CRF],["Latest price per share (₹)",at("price",R),INR],["Founders get in the sale (₹ cr)",`SUM(${Z.to(10,3,9+nF,3)})`,CRF],["Sale price tested (₹ cr)",Z.at(4,2),CRF]]:[])].forEach(([t,x,fm])=>{home.set(r,1,t).set(r,2,f(x),fm,"key");r++});r++;
+  sec(home,"Checks",3);ok(r,"Ownership adds up to 100%",`ABS(${totalAt(2,lastS)}-1)<0.000001`);r++;if(R){ok(r,"Payouts add up to the sale price",`ABS(${Z.at(zTot,3)}-${Z.at(4,2)})<0.0001`);r++}r++;
+  sec(home,"How to use it",3);["Blue cells on a yellow background are inputs. Change them and every sheet recalculates.","Inputs: shares, rounds, investors"+(nC?", SAFEs and notes":"")+".","Cap table: shares issued, shares held and ownership after each round.",...(R?["Rounds: price per share, ESOP top-up and effective pre-money.","Exit: who gets what in a sale. Change the sale price there."]:[]),...(C2&&C2.ok?["Offers: two term sheets side by side."]:[]),...(nC?["SAFE math: how the price is found when SAFEs and notes convert."]:[]),"To add a round, a founder or an investor, add it in CapView and download the file again.","Assumes no anti-dilution, participation caps or secondary sales; taxes and deal costs are ignored.",`Made with CapView by Kunal Jain on ${new Date().toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"})}. Educational; not legal, tax or investment advice.`].forEach(t=>{home.set(r,1,t,null,"small");r++});
+  // ---------- results next to every formula ----------
+  const val=sheetCalc((s,q,c)=>all[s][q+","+c]);
+  Object.entries(all).forEach(([s,cells])=>{const ws=wb.getWorksheet(s);Object.entries(cells).forEach(([k,v])=>{if(v==null||v==="")return;const [q,c]=k.split(",").map(Number);ws.getCell(q,c).value=v&&v.f!=null?{formula:v.f,result:(x=>typeof x==="number"&&!isFinite(x)?0:x==null?0:x)(val(s,q,c))}:v})});
+  return {wb,val};
+}
+const LIBS={xlsx:["https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js","ExcelJS"],pdf:["https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js","html2pdf"]};
+// the two download tools are large, so they load on the first click and not with the page
+function need(k){const [src,name]=LIBS[k];if(window[name])return Promise.resolve(window[name]);return new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=()=>window[name]?ok(window[name]):no(new Error(name));s.onerror=()=>{s.remove();no(new Error("offline"))};document.head.appendChild(s)})}
+async function withButton(btn,text,work){const label=btn?btn.textContent:"";if(btn){btn.disabled=true;btn.textContent=text}try{await work()}finally{if(btn){btn.disabled=false;btn.textContent=label}}}
+async function downloadXlsx(btn){
+  if(!(compute().total>0)){alert("Enter each founder’s shares first, or click Reset to Example.");return}
+  await withButton(btn,"Preparing Excel…",async()=>{
+    let E;try{E=await need("xlsx")}catch(e){alert("The Excel maker needs an internet connection. Check it and try again.");return}
+    try{const buf=await buildWorkbook(E).wb.xlsx.writeBuffer(),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));a.download=fileName("xlsx");document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+    catch(e){console.error(e);alert("The Excel file could not be created in this browser. Try Chrome or Edge on a laptop.")}
+  });
 }
 
 /* ================= designed PDF report ================= */
@@ -1521,18 +1726,19 @@ function reportPager(box,top,foot){
 }
 async function downloadReport(btn){
   const M=compute();if(!(M.total>0)){alert("Enter each founder’s shares first, or click Reset to Example.");return}
-  if(!window.html2pdf){alert("The PDF maker needs an internet connection. Reload the page and try again.");return}
-  const label=btn?btn.textContent:"";if(btn){btn.disabled=true;btn.textContent="Preparing PDF…"}
-  const holder=document.createElement("div");holder.style.cssText="position:absolute;left:0;top:0;width:794px;z-index:-5;opacity:0;pointer-events:none";document.body.appendChild(holder);
-  try{
-    if(document.fonts&&document.fonts.ready)await document.fonts.ready;
-    const pages=await buildReport(M,holder);
-    // one page at a time, so a long report stays within what phones can draw
-    let job=html2pdf().set({margin:0,filename:fileName("pdf"),image:{type:"jpeg",quality:0.96},html2canvas:{scale:2,backgroundColor:"#FFFFFF",useCORS:true,scrollX:0,scrollY:0},jsPDF:{unit:"px",format:[794,1123],orientation:"portrait",hotfixes:["px_scaling"]},pagebreak:{mode:[]}}).from(pages[0]).toPdf();
-    pages.slice(1).forEach(p=>{job=job.get("pdf").then(pdf=>{pdf.addPage()}).from(p).toContainer().toCanvas().toPdf()});
-    await job.save();
-  }catch(e){console.error(e);alert("The PDF could not be created in this browser. Try Chrome or Edge on a laptop.")}
-  finally{holder.remove();if(btn){btn.disabled=false;btn.textContent=label}}
+  await withButton(btn,"Preparing PDF…",async()=>{
+    let html2pdf;try{html2pdf=await need("pdf")}catch(e){alert("The PDF maker needs an internet connection. Check it and try again.");return}
+    const holder=document.createElement("div");holder.style.cssText="position:absolute;left:0;top:0;width:794px;z-index:-5;opacity:0;pointer-events:none";document.body.appendChild(holder);
+    try{
+      if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+      const pages=await buildReport(M,holder);
+      // one page at a time, so a long report stays within what phones can draw
+      let job=html2pdf().set({margin:0,filename:fileName("pdf"),image:{type:"jpeg",quality:0.96},html2canvas:{scale:2,backgroundColor:"#FFFFFF",useCORS:true,scrollX:0,scrollY:0},jsPDF:{unit:"px",format:[794,1123],orientation:"portrait",hotfixes:["px_scaling"]},pagebreak:{mode:[]}}).from(pages[0]).toPdf();
+      pages.slice(1).forEach(p=>{job=job.get("pdf").then(pdf=>{pdf.addPage()}).from(p).toContainer().toCanvas().toPdf()});
+      await job.save();
+    }catch(e){console.error(e);alert("The PDF could not be created in this browser. Try Chrome or Edge on a laptop.")}
+    finally{holder.remove()}
+  });
 }
 async function buildReport(M,box){
   const co=S.company||"Your startup";const today=new Date().toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"});
