@@ -33,13 +33,14 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
+a{color:var(--brand)}
 :focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 .wrap{max-width:1180px;margin:0 auto;padding:24px 16px 56px}
 header.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;padding-bottom:18px}
 header.top h1{font-family:var(--serif);font-weight:400;font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0}
 header.top p{margin:8px 0 0;color:var(--muted);max-width:58ch}
 .top-actions{display:flex;gap:8px;flex-wrap:wrap}
-.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 14px;font-weight:500}
+.btn{border:1px solid var(--line);color:var(--ink);background:var(--surface);border-radius:8px;padding:8px 14px;font-weight:500}
 .btn:hover{border-color:var(--muted)}
 .btn.primary{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
 .grid{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:18px;align-items:start}
@@ -79,6 +80,32 @@ header.top p{margin:8px 0 0;color:var(--muted);max-width:58ch}
 .tabs button{border:0;background:none;padding:10px 14px;font-weight:500;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
 .tabs button[aria-selected="true"]{color:var(--ink);border-color:var(--brand)}
 .tabpanel{padding-top:14px}
+.inv{display:grid;grid-template-columns:minmax(0,1fr) 96px 24px;gap:8px;align-items:end;margin-top:8px}.inv.solo{grid-template-columns:minmax(0,1fr) 96px}
+.more{border:0;background:none;color:var(--brand);font-weight:500;font-size:13.5px;padding:8px 0 0}.more:hover{text-decoration:underline}
+.pr{font-size:12.5px;color:var(--muted)}.pr:not(:empty){margin-top:6px}
+.conv-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 24px;gap:8px;align-items:end}
+/* phones: the answer stays in view while you type */
+.mini{display:none}
+@media (max-width:900px){.mini{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 60px);z-index:12;margin-bottom:12px;padding:9px 12px;border-radius:10px;background:var(--brand);color:var(--brand-ink);font-size:13px;box-shadow:0 10px 24px -14px rgba(0,0,0,.6)}.mini b{font-size:15px}.mini a{margin-left:auto;color:inherit;font-weight:600;text-decoration:none;white-space:nowrap}}
+.sim-shell .hint{font-size:13px;color:var(--muted)}
+.callout.good{border-color:var(--pos);background:color-mix(in srgb,var(--pos) 12%,transparent)}
+/* ---------- the next round ---------- */
+:root{--oa:#2F55C8;--ob:#C9601A}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--oa:#7593EA;--ob:#D07A2A}}
+:root[data-theme="dark"]{--oa:#7593EA;--ob:#D07A2A}
+.lkey{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:7px;vertical-align:3px;background:var(--muted)}.lkey.a,.offer.a .lkey{background:var(--oa)}.lkey.b,.offer.b .lkey{background:var(--ob)}
+.field.at{min-width:min(300px,100%)}
+.offers{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}.offers .panel{margin:0;border-top:3px solid var(--oa)}.offers .panel.b{border-top-color:var(--ob)}
+.offers .panel h3{margin:0 0 10px;font-size:16px}.offers .row3,.offers .row2{margin-top:10px}
+.verdict{border:2px solid var(--ink);border-radius:14px;box-shadow:5px 5px 0 var(--ink);padding:16px 18px;margin:0 5px 20px 0}.verdict p{margin:0;font-family:var(--serif);font-size:24px;line-height:1.25}.verdict p.why{font-family:var(--sans);font-size:14.5px;line-height:1.5;color:var(--muted);margin-top:8px}.verdict p.why:empty{display:none}
+.cmp-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start;margin-bottom:14px}.cmp-grid.flags{grid-template-columns:1fr 1fr;margin:14px 0 0;align-items:stretch}.cmp-grid .card{margin:0}
+.flags .card{display:flex;flex-direction:column}.flags ul{margin:4px 0 14px;padding-left:18px;font-size:14px}.flags li{margin:4px 0}.flags .btn{margin-top:auto;align-self:flex-start}
+.chart{position:relative;border-radius:8px}.chart svg{display:block;width:100%;height:auto;touch-action:pan-y}.ck{white-space:nowrap;margin-left:8px}
+.ctip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-size:13px;box-shadow:0 12px 26px -14px rgba(0,0,0,.5);white-space:nowrap}.ctip[hidden]{display:none}.ctip div+div{margin-top:3px}
+td.win{font-weight:600;background:color-mix(in srgb,var(--pos) 11%,transparent)}.tick-ok{color:var(--pos);font-weight:700;margin-right:5px}
+.plan{margin-top:16px}.plan-grid{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:18px;align-items:start}.plan-grid .field+.field{margin-top:10px}
+.need{margin-bottom:14px}.need span{color:var(--muted);font-size:14px}.need b{display:block;font-family:var(--serif);font-weight:400;font-size:42px;line-height:1.1}.need p{margin:6px 0 0;max-width:62ch}
+@media (max-width:820px){.offers,.cmp-grid,.cmp-grid.flags,.plan-grid{grid-template-columns:minmax(0,1fr)}.verdict p{font-size:21px}}
 .tabpanel[hidden]{display:none}
 .tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
 table{border-collapse:collapse;width:100%;font-size:14px}
@@ -91,7 +118,7 @@ tr.key td{font-weight:600;background:var(--brand-soft)}tr.key .sub{font-weight:4
 /* a long first column stays in view while the rest scrolls */
 .tbl.pin th:first-child,.tbl.pin td:first-child{position:sticky;left:0;z-index:1;background:var(--surface);max-width:190px;white-space:normal;box-shadow:1px 0 0 var(--line)}
 .tbl.pin thead th:first-child,.tbl.pin tr.total td:first-child{background:var(--soft)}.tbl.pin tr.key td:first-child{background:var(--brand-soft)}
-.tbl.fit th,.tbl.fit td{padding:8px 10px}.tbl.fit td:first-child,.tbl.fit thead th{white-space:normal}
+.tbl.fit th,.tbl.fit td{padding:8px 10px}.tbl.fit td:first-child,.tbl.fit thead th,.tbl.fit td .sub{white-space:normal}
 .sub.narrow{display:none}
 @media (max-width:640px){
   .wide,.sub.wide{display:none}.sub.narrow{display:block}table{font-size:13.5px}
@@ -109,7 +136,7 @@ tr.key td{font-weight:600;background:var(--brand-soft)}tr.key .sub{font-weight:4
 .card h3{font-size:15.5px;margin:0 0 4px;font-weight:600}
 .card .hint{font-size:13px;color:var(--muted);margin:0 0 12px}
 .exit-ctl{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin-bottom:12px}
-.exit-ctl .field{width:170px}
+.exit-ctl .field{width:150px}
 .range{flex:1;min-width:200px}
 .range input{width:100%;accent-color:var(--brand)}
 .pill{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--brand-soft);color:var(--brand);font-weight:500}
@@ -120,7 +147,7 @@ tr.key td{font-weight:600;background:var(--brand-soft)}tr.key .sub{font-weight:4
 .how h3{font-size:15.5px;margin:18px 0 6px}
 .how h3:first-child{margin-top:0}
 .how p{margin:0 0 8px;max-width:72ch}
-.formula{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow-x:auto;white-space:pre;margin:6px 0 10px}
+.formula{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:10px 12px;white-space:pre-wrap;margin:6px 0 10px}
 footer{margin-top:28px;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
 /* ---------- site ---------- */
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
@@ -159,8 +186,9 @@ nav.site .links a.cta{background:var(--brand);color:var(--brand-ink)}
 .section-head{max-width:720px;margin-bottom:22px}
 .section-head h2{font-family:var(--serif);font-weight:400;font-size:clamp(30px,4.5vw,44px);line-height:1.08;margin:0}
 .section-head p{color:var(--muted);margin:10px 0 0;font-size:16.5px}
-.qgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-@media (max-width:820px){.qgrid{grid-template-columns:1fr}}
+.qgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media (max-width:1020px){.qgrid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.qgrid{grid-template-columns:1fr}}
 .q{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px}
 .q svg{display:block;margin-bottom:14px}
 .q h3{font-size:17px;margin:0 0 6px;font-weight:600}
@@ -256,7 +284,7 @@ footer.site span:nth-child(2){font-style:italic}
 .lcard dd{margin:2px 0 0;font-size:14px;color:var(--ink)}
 .learn-next{text-align:center;margin:16px 0 0;font-weight:600}
 nav.site .links{min-width:0;margin-left:auto}
-.hide-sm{display:inline}@media (max-width:560px){.hide-sm{display:none}}
+.hide-sm{display:inline}@media (max-width:560px){.hide-sm,nav.site .links a.opt{display:none}}
 .theme-btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;width:36px;height:34px;display:inline-flex;align-items:center;justify-content:center;margin-left:4px;flex:none;cursor:pointer}
 .theme-btn .i-sun{display:none}.theme-btn.is-dark .i-sun{display:block}.theme-btn.is-dark .i-moon{display:none}
 .go-btn{width:100%;margin-top:14px;padding:13px;font-size:16px;border-radius:12px}
@@ -326,6 +354,7 @@ svg.hovering [data-slice]:not(.pop){opacity:.42}
 .cvr .cv-t td small{display:block;color:#8A97A8;font-size:9px;margin-left:15px}
 .cvr .cv-t tr:nth-child(even) td{background:#F6F8FB}.cvr .cv-t tr.tot td{font-weight:700;background:#E6EBF8}
 .cvr .cv-t td em{font-style:normal;color:#8A97A8;font-size:9px;margin-left:4px}
+.cvr .cv-t td.win{background:#E6EBF8!important;font-weight:700}
 .cvr .cv-t.tight td small{display:none}.cvr .cv-t.tight td{padding:4px 7px}
 .cvr .cv-t.sm{margin-top:0}.cvr .cv-t.sm td,.cvr .cv-t.sm th{padding:4px 5px}
 .cvr .cv-note{font-size:10.5px;color:#5E6B7D;margin:6px 0 0}
@@ -352,8 +381,9 @@ dialog#ask .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
     </a>
     <div class="links">
       <a href="#learn">Learn</a>
-      <a href="#about">About</a>
-      <a href="#story">The Story</a><a href="#simulator" class="cta"><span class="hide-sm">Open </span>Simulator</a>
+      <a href="#about" class="opt">About</a>
+      <a href="#story" class="opt">The Story</a>
+      <a href="#offers">Compare<span class="hide-sm"> Offers</span></a><a href="#simulator" class="cta"><span class="hide-sm">Open </span>Simulator</a>
     </div>
     <button class="theme-btn" id="themeBtn" aria-label="Switch to dark mode" title="Switch theme"><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z" fill="currentColor"/></svg><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   </div>
@@ -382,7 +412,7 @@ dialog#ask .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
 </header>
 
 <section class="band" aria-labelledby="qhead">
-  <div class="section-head"><h2 id="qhead">Three Questions Every Founder (and Investor) Asks</h2><p>The simulator answers each of them for any set of rounds you enter.</p></div>
+  <div class="section-head"><h2 id="qhead">Four Questions Every Founder (and Investor) Asks</h2><p>The simulator answers each of them for any set of rounds you enter.</p></div>
   <div class="qgrid">
     <div class="q">
       <svg class="char" width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="46" style="fill:var(--brand-soft)"/><path d="M22 90c2-18 12-28 26-28s24 10 26 28" fill="#1F3A93"/><path d="M38 64l10 9 10-9" fill="none" stroke="#14286b" stroke-width="2"/><circle cx="48" cy="40" r="15" fill="#E8B48A"/><path d="M33 38c0-11 7-17 15-17 9 0 16 6 15 17-3-5-8-8-15-8-6 0-11 3-15 8z" fill="#2B2B33"/><circle cx="43" cy="41" r="1.8" fill="#2B2B33"/><circle cx="53" cy="41" r="1.8" fill="#2B2B33"/><path d="M44 47q4 3 8 0" fill="none" stroke="#2B2B33" stroke-width="1.6" stroke-linecap="round"/><rect x="30" y="72" width="36" height="20" rx="3" fill="#C9D3EA"/><circle cx="48" cy="82" r="3" fill="#1F3A93"/><g transform="translate(66 10)"><rect width="26" height="18" rx="9" fill="#fff" stroke="#1F3A93" stroke-width="1.5"/><text x="13" y="13" text-anchor="middle" font-size="10" font-weight="700" fill="#1F3A93">%?</text></g></svg>
@@ -395,6 +425,10 @@ dialog#ask .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
     <div class="q">
       <svg class="char" width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="46" style="fill:var(--brand-soft)"/><path d="M22 90c2-18 12-28 26-28s24 10 26 28" fill="#22A68F"/><circle cx="48" cy="40" r="15" fill="#E8B48A"/><path d="M33 40c-1-12 6-19 15-19s16 7 15 19c-2-2-3-6-4-9-5 3-14 3-22 0-1 3-2 7-4 9z" fill="#3A2A22"/><path d="M42 41q1.5-2 3 0M51 41q1.5-2 3 0" fill="none" stroke="#2B2B33" stroke-width="1.6" stroke-linecap="round"/><path d="M42 47q6 6 12 0" fill="#fff" stroke="#2B2B33" stroke-width="1.4"/><path d="M58 70c-6 0-10 6-10 12 0 6 5 9 12 9s12-3 12-9c0-6-4-12-10-12z" fill="#E0A030"/><path d="M57 70l-2-4h10l-2 4" fill="#C98A1A"/><text x="61" y="86" text-anchor="middle" font-size="12" font-weight="700" fill="#5A3A00">₹</text><path d="M20 22l3 3M20 25l3-3M74 18l2 2M74 20l2-2" stroke="#E0A030" stroke-width="1.6" stroke-linecap="round"/></svg>
       <h3>Who Gets Paid in a Sale?</h3><p>The exit waterfall: who eats first, who converts, and who is left holding the pizza box.</p>
+    </div>
+    <div class="q">
+      <svg class="char" width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="46" style="fill:var(--brand-soft)"/><path d="M22 90c2-18 12-28 26-28s24 10 26 28" fill="#7A4FB5"/><path d="M31 58c3-5 1-10 1-17 0-13 7-20 16-20s16 7 16 20c0 7-2 12 1 17-5 1-8-1-9-4H40c-1 3-4 5-9 4z" fill="#3B2A26"/><circle cx="48" cy="41" r="13.5" fill="#D9A07A"/><path d="M35 39c1-8 6-12 13-12s12 4 13 12c-5-1-10-3-13-7-3 4-8 6-13 7z" fill="#3B2A26"/><circle cx="43" cy="42" r="1.8" fill="#2B2B33"/><circle cx="53" cy="42" r="1.8" fill="#2B2B33"/><path d="M44.500 48.500h6" stroke="#2B2B33" stroke-width="1.6" stroke-linecap="round"/><g transform="rotate(-8 20 74)"><rect x="8" y="60" width="23" height="28" rx="3" fill="#fff" stroke="#2F55C8" stroke-width="1.6"/><text x="19.500" y="75" text-anchor="middle" font-size="12" font-weight="700" fill="#2F55C8">A</text><path d="M13 81h13" stroke="#A9B6DB" stroke-width="2" stroke-linecap="round"/></g><g transform="rotate(8 76 74)"><rect x="65" y="60" width="23" height="28" rx="3" fill="#fff" stroke="#C9601A" stroke-width="1.6"/><text x="76.500" y="75" text-anchor="middle" font-size="12" font-weight="700" fill="#C9601A">B</text><path d="M70 81h13" stroke="#E5BFA3" stroke-width="2" stroke-linecap="round"/></g></svg>
+      <h3>Which Offer Is Better?</h3><p>Two term sheets side by side. The bigger valuation doesn’t always put more money in the founders’ pockets. <a href="#offers">Compare two offers</a>.</p>
     </div>
   </div>
 </section>
@@ -411,6 +445,8 @@ dialog#ask .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
     <div class="sim-top"><div><b id="simTitle">Example: A SaaS Startup From Founding to Series B</b><small id="saveNote"></small></div><div class="acts"><button class="btn" id="reset">Reset to Example</button><button class="btn" id="clear">Clear &amp; Enter My Own</button><button class="btn primary" id="go2">Get My Results ↑</button><button class="btn" id="pdf">Download PDF Report</button><button class="btn" id="xlsx">Download Excel</button></div></div>
   <div class="grid">
     <div>
+      <div class="mini" id="mini" aria-live="off"></div>
+      <datalist id="investorNames"></datalist>
       <div class="panel">
         <h2>Company at Founding</h2>
         <p class="hint">Shares held by each founder before any outside money.</p>
@@ -433,8 +469,16 @@ dialog#ask .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
       </div>
 
       <div class="panel">
+        <h2>SAFEs &amp; Convertible Notes</h2>
+        <p class="hint">Money that turns into shares in a later round, at the better of the valuation cap and the discount. In India a SAFE is usually an iSAFE. A convertible note needs a DPIIT-recognised startup and at least ₹25 lakh from each investor.</p>
+        <div id="conv"></div>
+        <button class="add" id="addConv">Add SAFE or Note</button>
+        <div id="convMsg"></div>
+      </div>
+
+      <div class="panel">
         <h2>Funding Rounds</h2>
-        <p class="hint">Amounts in ₹ crore. The pool target is the ESOP pool as a % of post-money, topped up before the round (the option pool shuffle).</p>
+        <p class="hint">Amounts in ₹ crore. The pool target is the ESOP pool as a % of post-money, topped up before the round (the option pool shuffle). If an earlier investor invests again, use the same name.</p>
         <div id="rounds"></div>
         <button class="add" id="addRound">Add Round</button>
         <div id="roundErr"></div>
@@ -459,25 +503,53 @@ dialog#ask .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
           <h3>Pricing a Round</h3>
           <p>Pre-money valuation is what the company is worth before the new money. Post-money adds the investment. The price per share is set on the fully diluted share count before the round, including any new pool shares.</p>
           <div class="formula">Post-money       = Pre-money + Investment
-Price per share  = Pre-money ÷ (Shares before round + New pool shares)
+Price per share  = Pre-money ÷ (Shares before round + New pool shares + Shares from SAFEs and notes)
 Investor shares  = Investment ÷ Price per share
 Investor stake   = Investment ÷ Post-money</div>
           <h3>The option pool shuffle</h3>
           <p>Investors usually ask for the ESOP pool to be a set % of the company after the round, and for it to be created before they invest. The new pool shares therefore dilute only the existing shareholders, not the incoming investor, which quietly lowers the effective pre-money value for founders.</p>
           <div class="formula">New pool shares X solves:  Existing pool + X = Target % × Post-round shares
-X = (Target % × S × k − Existing pool) ÷ (1 − Target % × k),   k = Post-money ÷ Pre-money</div>
-          <p>The “effective pre-money” in Round economics shows the valuation founders actually received once the pool top-up is taken out.</p>
+Without SAFEs or notes:    X = (Target % × S × k − Existing pool) ÷ (1 − Target % × k)
+                           S = shares before the round, k = Post-money ÷ Pre-money</div>
+          <p>The “effective pre-money” in Round Economics shows what the shares that were already there were valued at, once the pool top-up (and any SAFEs or notes that convert) is taken out.</p>
+          <h3>SAFEs and convertible notes</h3>
+          <p>The holder puts money in now and gets shares in a later round, at the lower of two prices: the price set by the valuation cap, or the round price less the discount. A note also adds its interest. The new investor’s stake stays at investment ÷ post-money, so the existing owners carry the cost.</p>
+          <div class="formula">Discount price      = Round price × (1 − Discount)
+Post-money cap price = Cap ÷ (Shares before the round + shares from all SAFEs and notes)
+Pre-money cap price  = Cap ÷ (Shares before the round + New pool shares)
+Shares               = Amount (plus interest on a note) ÷ the lower price</div>
+          <p>A post-money cap is the easier one to read: ₹1 crore at a ₹10 crore cap is 10% of the company just before the new money and the new ESOP shares. Your agreement says which kind you have.</p>
           <h3>Liquidation preference</h3>
           <p>At exit, investors with a 1x preference can take their money back before common shareholders get anything. A non-participating investor chooses the better of the preference or converting to common and sharing pro rata. A participating investor takes the preference and then also shares pro rata, which is why participation is negotiated hard.</p>
           <div class="formula">Non-participating payout = max(Preference × Invested,  Stake × Proceeds left for common)
 Participating payout     = Preference × Invested + Stake × Proceeds left for common</div>
           <p>With stacked seniority, the latest round is paid first; with pari passu, all preferences share any shortfall in proportion to their claims. The simulator works out each investor’s convert-or-take-preference choice together, because one investor converting changes what the others receive.</p>
           <h3>Assumptions</h3>
-          <p>The whole ESOP pool is treated as granted and exercised at exit, which slightly overstates employee payouts. Shares are not rounded to whole numbers. There are no convertible notes, SAFEs, anti-dilution adjustments, secondary sales or participation caps. Taxes and transaction costs are ignored.</p>
+          <p>The whole ESOP pool is treated as given out and exercised at exit unless you change “ESOP pool given out” in the Exit Waterfall; options that were never given out are cancelled. Exercise prices are ignored. SAFEs and notes turn into the same kind of preference shares as their round, and their preference is the money they put in (plus interest on a note). Each investor decides round by round whether to convert. Shares are not rounded to whole numbers. There are no anti-dilution adjustments, secondary sales or participation caps. Taxes and transaction costs are ignored.</p>
         </div>
       </div>
     </div>
   </div>
+  </div>
+</section>
+
+<section class="band" id="offers" aria-labelledby="offershead">
+  <div class="section-head"><h2 id="offershead">Two Offers on the Table?</h2><p>The offer with the higher valuation isn’t always the better one. Type the terms of both, and see what the founders keep and what they get when the company is sold.</p></div>
+  <div class="sim-shell">
+    <div class="sim-top"><div><b>Compare Two Term Sheets</b><small><span id="cmpTag"></span>Built on the cap table in the simulator. Both the PDF report and the Excel file include it.</small></div><label class="field at">These offers are for<select id="cmpAt"></select></label></div>
+    <div class="offers"><div class="panel offer a" id="offerA"></div><div class="panel offer b" id="offerB"></div></div>
+    <div id="cmpOut"></div>
+  </div>
+  <div class="sim-shell plan" id="planner">
+    <div class="sim-top"><div><b>What Valuation Do You Need?</b><small>Start from what the founders want to keep, and work back to the pre-money.</small></div></div>
+    <div class="plan-grid">
+      <div class="panel">
+        <label class="field">You want to raise, ₹ crore<input type="number" min="0" step="any" data-p="raise" placeholder="e.g. 15"></label>
+        <label class="field">Founders should still own, %<input type="number" min="0" max="100" step="any" data-p="keep" placeholder="e.g. 50"></label>
+        <label class="field">ESOP pool after the round, %<input type="number" min="0" max="60" step="0.5" data-p="pool" placeholder="e.g. 10"></label>
+      </div>
+      <div id="planOut"></div>
+    </div>
   </div>
 </section>
 
@@ -564,6 +636,9 @@ Participating payout     = Preference × Invested + Stake × Proceeds left for c
     <details><summary>Step-Up</summary><p>The price per share in a round divided by the price in the previous round. A 3x step-up means new investors paid three times what the last round paid for each share.</p></details>
     <details><summary>Participating vs Non-Participating Preference</summary><p>A non-participating investor takes either the preference or a pro rata share of the proceeds, whichever is larger. A participating investor gets the preference and then also shares in what is left, which is better for the investor and worse for founders.</p></details>
     <details><summary>Stacked vs Pari Passu Seniority</summary><p>Stacked means later rounds are paid before earlier ones. Pari passu means all preferred investors stand in one line and share any shortfall in proportion to what they are owed.</p></details>
+    <details><summary>SAFE (iSAFE) and Convertible Note</summary><p>Ways to take money before agreeing a valuation. Both turn into shares in a later priced round. A SAFE has no interest and no repayment date; in India it is usually issued as an iSAFE, which is a compulsorily convertible preference share. A convertible note starts as a loan, can carry interest, and can only be issued by a DPIIT-recognised startup, for at least ₹25 lakh from each investor.</p></details>
+    <details><summary>Valuation Cap and Discount</summary><p>Two ways to reward an early investor. A cap is the highest valuation at which their money turns into shares. A discount is a % off the price the new investor pays. When both apply, the investor takes whichever gives more shares.</p></details>
+    <details><summary>Pro-Rata Share</summary><p>The part of a new round an existing investor would buy to keep the same %. An investor who owns 20% and wants to stay at 20% buys 20% of the new round.</p></details>
     <details><summary>Preference Overhang</summary><p>The gap between what founders own and what they receive at a low exit. It shrinks as the exit value grows past the point where investors prefer to convert.</p></details>
   </div>
 </section>
@@ -604,27 +679,34 @@ const CR=1e7;
 const FOUNDER_C=["#1F3A93","#3E64D1","#6E8FE6","#A3B8F0","#2C4A6E"];
 const POOL_C="#7C8C9B";
 const ADV_C=["#3F8F99","#7A9A3A","#B0705A","#5C6BC0"];
-const INV_C=["#E0A030","#E0674A","#9A5BD8","#22A68F","#C83E78","#5E9C2F"];
-const EXAMPLE={company:"Example SaaS startup",founders:[{name:"Founder A",shares:6000},{name:"Founder B",shares:4000}],advisors:[{name:"Mentor",pct:1,at:0}],pool0:0,seniority:"stacked",exit:600,
+const INV_C=["#E0A030","#E0674A","#9A5BD8","#22A68F","#C83E78","#5E9C2F","#A8763E","#4FA3B8","#D98BB0","#8A8F2E"];
+const EXAMPLE={company:"Example SaaS startup",founders:[{name:"Founder A",shares:6000},{name:"Founder B",shares:4000}],advisors:[{name:"Mentor",pct:1,at:0}],pool0:0,seniority:"stacked",exit:600,poolUsed:100,conv:[],
   rounds:[
-   {name:"Seed",investor:"Seed fund",pre:12,inv:3,pool:10,lp:1,part:false},
-   {name:"Series A",investor:"Series A fund",pre:60,inv:15,pool:12,lp:1,part:false},
-   {name:"Series B",investor:"Series B fund",pre:200,inv:50,pool:10,lp:1,part:false}]};
+   {name:"Seed",pre:12,pool:10,lp:1,part:false,investors:[{name:"Seed fund",amt:3}]},
+   {name:"Series A",pre:60,pool:12,lp:1,part:false,investors:[{name:"Series A fund",amt:15}]},
+   {name:"Series B",pre:200,pool:10,lp:1,part:false,investors:[{name:"Series B fund",amt:50}]}],
+  // two offers for the next round: the higher valuation comes with a 2x preference
+  cmp:{at:0,A:{investor:"Growth Fund X",pre:600,inv:120,pool:12,lp:2,part:false},B:{investor:"Growth Fund Y",pre:500,inv:120,pool:12,lp:1,part:false}},
+  plan:{raise:120,keep:35,pool:12}};
 let S;
-const BLANK={company:"",founders:[{name:"",shares:""},{name:"",shares:""}],advisors:[],pool0:"",seniority:"stacked",exit:null,rounds:[]};
+const noOffer=()=>({investor:"",pre:"",inv:"",pool:"",lp:1,part:false});
+const blank=()=>({company:"",founders:[{name:"",shares:""},{name:"",shares:""}],advisors:[],conv:[],pool0:"",seniority:"stacked",exit:null,poolUsed:100,rounds:[],cmp:{at:0,A:noOffer(),B:noOffer()},plan:{raise:"",keep:"",pool:""}});
 const example=()=>{const x=JSON.parse(JSON.stringify(EXAMPLE));x.isExample=true;return x};
 const KEY="capview-numbers-v1";let saveOK=true;
 // a saved copy is read field by field, so a damaged or older one can never break the page
 function clean(x){
   if(!x||typeof x!=="object"||!Array.isArray(x.founders)||!Array.isArray(x.rounds))return null;
-  const t=v=>v==null?"":String(v).slice(0,120),n=v=>v===""||v==null||!isFinite(parseFloat(v))?"":v;
-  const obj=a=>(Array.isArray(a)?a:[]).filter(o=>o&&typeof o==="object");
+  const t=v=>v==null?"":String(v).slice(0,120),n=v=>v===""||v==null||!isFinite(parseFloat(v))?"":v,pref=v=>[0,1,1.5,2,3].includes(num(v))&&n(v)!==""?num(v):1,at=(v,lo,hi)=>Math.min(Math.max(Math.round(num(v)),lo),hi);
+  const obj=a=>(Array.isArray(a)?a:[]).filter(o=>o&&typeof o==="object"),part=o=>o&&typeof o==="object"?o:{};
   const founders=obj(x.founders).map(f=>({name:t(f.name),shares:n(f.shares)}));
-  const rounds=obj(x.rounds).map(r=>({name:t(r.name),investor:t(r.investor),pre:n(r.pre),inv:n(r.inv),pool:n(r.pool),lp:n(r.lp)===""?1:num(r.lp),part:!!r.part}));
-  return {company:t(x.company),founders:founders.length?founders:[{name:"",shares:""}],advisors:obj(x.advisors).map(a=>({name:t(a.name),pct:n(a.pct),at:Math.min(Math.max(0,Math.round(num(a.at))),rounds.length)})),
-    pool0:n(x.pool0),seniority:x.seniority==="pari"?"pari":"stacked",exit:n(x.exit)===""?null:num(x.exit),rounds};
+  const rounds=obj(x.rounds).map(r=>({name:t(r.name),pre:n(r.pre),pool:n(r.pool),lp:pref(r.lp),part:!!r.part,investors:(obj(r.investors).length?obj(r.investors):[{name:r.investor,amt:r.inv}]).map(v=>({name:t(v.name),amt:n(v.amt)}))})),N=rounds.length;
+  const offer=o=>({investor:t(part(o).investor),pre:n(part(o).pre),inv:n(part(o).inv),pool:n(part(o).pool),lp:pref(part(o).lp),part:!!part(o).part});
+  return {company:t(x.company),founders:founders.length?founders:blank().founders,advisors:obj(x.advisors).map(a=>({name:t(a.name),pct:n(a.pct),at:at(a.at,0,N)})),
+    conv:obj(x.conv).map(c=>({type:c.type==="note"?"note":"safe",name:t(c.name),amt:n(c.amt),cap:n(c.cap),capType:c.capType==="pre"?"pre":"post",disc:n(c.disc),rate:n(c.rate),months:n(c.months),at:at(c.at,1,N+1)})),
+    pool0:n(x.pool0),seniority:x.seniority==="pari"?"pari":"stacked",exit:n(x.exit)===""?null:num(x.exit),poolUsed:n(x.poolUsed)===""?100:Math.min(Math.max(num(x.poolUsed),0),100),rounds,
+    cmp:{at:at(part(x.cmp).at,0,N),A:offer(part(x.cmp).A),B:offer(part(x.cmp).B)},plan:{raise:n(part(x.plan).raise),keep:n(part(x.plan).keep),pool:n(part(x.plan).pool)}};
 }
-const hasData=s=>!!(s.company||num(s.pool0)||s.founders.some(f=>f.name||num(f.shares))||(s.advisors||[]).length||s.rounds.length);
+const hasData=s=>!!(s.company||num(s.pool0)||s.founders.some(f=>f.name||num(f.shares))||s.advisors.length||s.conv.length||s.rounds.length||["A","B"].some(k=>s.cmp[k].investor||num(s.cmp[k].pre)||num(s.cmp[k].inv))||num(s.plan.raise)||num(s.plan.keep));
 function load(){
   try{localStorage.removeItem("captable-v1")}catch(e){}
   try{const x=clean(JSON.parse(localStorage.getItem(KEY)));if(x&&hasData(x))return x}catch(e){}
@@ -645,86 +727,142 @@ const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
 S=load();
 
 /* ---------- model ---------- */
-const MAX_MENTOR=20,MAX_POOL=60;
-function compute(){
-  const holders=[];const warn={founders:[],advisors:[],rounds:[]};
-  const lim=(v,max,list,who)=>{const n=num(v);if(n<0)list.push(`${who} can’t be below zero, so 0% is used.`);else if(n>max)list.push(`${who} can be ${max}% at most here, so ${max}% is used.`);return Math.min(Math.max(n,0),max)/100};
-  S.founders.forEach((f,i)=>{if(num(f.shares)<0)warn.founders.push(`Shares can’t be below zero, so ${f.name||`Founder ${i+1}`} counts as 0.`)});
-  const fTot=S.founders.reduce((s,f)=>s+Math.max(0,num(f.shares)),0);
-  S.founders.forEach((f,i)=>holders.push({key:"f"+i,name:f.name||`Founder ${i+1}`,type:"founder",color:FOUNDER_C[i%FOUNDER_C.length],shares:Math.max(0,num(f.shares))}));
-  const p0=lim(S.pool0,MAX_POOL,warn.founders,"The ESOP pool at founding");
+const MAX_MENTOR=20,MAX_POOL=60,MAX_DISC=80;
+const clamp=(n,a,b)=>Math.min(Math.max(n,a),b),sumBy=(a,f)=>a.reduce((s,x)=>s+f(x),0);
+const sameName=(a,b)=>String(a||"").trim().toLowerCase()===String(b||"").trim().toLowerCase();
+const listOf=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
+// co-investors in a round get a lighter or darker shade of its colour
+function shade(hex,k){
+  if(!k)return hex;
+  const [to,w]=[[0,.46],[255,.42],[0,.26],[255,.64]][k%4],n=parseInt(hex.slice(1),16);
+  return "#"+[16,8,0].map(s=>Math.round(((n>>s)&255)*(1-w)+to*w).toString(16).padStart(2,"0")).join("");
+}
+/* The price of a round when SAFEs and notes convert and the ESOP pool is topped up at the same time.
+   Each SAFE or note takes the better of its cap and its discount. Which one is better depends on the price, and the price depends
+   on everyone's shares, so the choices are tried from a high price downwards until none of them changes. That is the exact answer.
+   Amounts are in ₹ crore; S0 and pool0 are the shares before the round. */
+function solveRound(S0,pool0,pre,post,P,cv){
+  let p=pre/S0,y=pre,z=pre,was="";
+  for(let it=0;it<80;it++){
+    const top=P*post>p*pool0,s1=top?S0-pool0:S0,add=top?P*post:0;let D=0,K=0,Q=0;
+    cv.forEach(c=>{c.use=c.cap>0&&(c.post?y:z)*(1-c.d)>c.cap;if(!c.use)D+=c.A/(1-c.d);else if(c.post)Q+=c.A/c.cap;else K+=c.A/c.cap});
+    const now=cv.map(c=>+c.use).join("")+top;
+    const a=pre-add-(D+K*add)/(1-Q),b=(S0+K*s1)/(1-Q)+s1-S0;
+    if(Q>=1||!(a>0)||!(b>0))return null;
+    p=a/b;z=p*s1+add;y=(p*S0+D+K*z)/(1-Q);
+    if(now===was){
+      const X=top?(P*post-p*pool0)/p:0;
+      return {p,X,list:cv.map(c=>{const shares=(c.use?c.A/c.cap*(c.post?y:z):c.A/(1-c.d))/p;return {...c,shares,price:c.A/shares,by:c.use?"cap":c.d>0?"discount":"round"}})};
+    }
+    was=now;
+  }
+  return null;
+}
+function compute(st){
+  st=st||S;
+  const holders=[],lots=[],warn={founders:[],advisors:[],conv:[],rounds:[]};
+  const lim=(v,max,list,who)=>{const n=num(v);if(n<0)list.push(`${who} can’t be below zero, so 0% is used.`);else if(n>max)list.push(`${who} can be ${max}% at most here, so ${max}% is used.`);return clamp(n,0,max)/100};
+  st.founders.forEach((f,i)=>{if(num(f.shares)<0)warn.founders.push(`Shares can’t be below zero, so ${f.name||`Founder ${i+1}`} counts as 0.`)});
+  const fTot=sumBy(st.founders,f=>Math.max(0,num(f.shares)));
+  st.founders.forEach((f,i)=>holders.push({key:"f"+i,name:f.name||`Founder ${i+1}`,type:"founder",color:FOUNDER_C[i%FOUNDER_C.length],shares:Math.max(0,num(f.shares))}));
+  const p0=lim(st.pool0,MAX_POOL,warn.founders,"The ESOP pool at founding");
   const pool={key:"pool",name:"ESOP pool",type:"pool",color:POOL_C,shares:p0>0&&fTot>0?p0*fTot/(1-p0):0};
   holders.push(pool);
-  const advs=(S.advisors||[]);
+  const all=()=>sumBy(holders,h=>h.shares),ofFounders=()=>sumBy(holders,h=>h.type==="founder"?h.shares:0);
+  const advs=(st.advisors||[]);
   function grant(at){
     advs.forEach((a,j)=>{
       if(num(a.at)!==at)return;
-      const p=Math.min(Math.max(num(a.pct),0),MAX_MENTOR)/100;if(p<=0)return;
-      const T=holders.reduce((s,h)=>s+h.shares,0);if(T<=0)return;
-      const sh=p*T/(1-p);
-      holders.splice(holders.indexOf(pool),0,{key:"a"+j,name:a.name||`Mentor ${j+1}`,type:"advisor",color:ADV_C[j%ADV_C.length],shares:sh,grantedAt:at});
+      const p=clamp(num(a.pct),0,MAX_MENTOR)/100;if(p<=0)return;
+      const T=all();if(T<=0)return;
+      holders.splice(holders.indexOf(pool),0,{key:"a"+j,name:a.name||`Mentor ${j+1}`,type:"advisor",color:ADV_C[j%ADV_C.length],shares:p*T/(1-p),grantedAt:at});
     });
   }
   advs.forEach((a,j)=>{const who=a.name||`Mentor ${j+1}`;if(num(a.pct)<0)warn.advisors.push(`The stake of ${who} can’t be below zero, so 0% is used.`);else if(num(a.pct)>MAX_MENTOR)warn.advisors.push(`The stake of ${who} can be ${MAX_MENTOR}% at most here, so ${MAX_MENTOR}% is used. For a bigger stake, add this person as a founder.`)});
+  const rname=i=>(st.rounds[i]&&st.rounds[i].name)||`Round ${i+1}`;
+  // SAFEs and notes: A is the amount that turns into shares (a note adds its interest)
+  const conv=(st.conv||[]).map((c,j)=>{
+    const note=c.type==="note",name=String(c.name||"").trim()||`${note?"Note":"SAFE"} holder ${j+1}`,amt=Math.max(0,num(c.amt));
+    const at=clamp(Math.round(num(c.at))||1,1,st.rounds.length+1),cap=Math.max(0,num(c.cap)),d=lim(c.disc,MAX_DISC,warn.conv,`The discount for ${name}`);
+    const A=amt+(note?amt*Math.max(0,num(c.rate))/100*Math.max(0,num(c.months))/12:0);
+    if(!(amt>0))warn.conv.push(`Enter the amount for ${name} to include it.`);
+    else{
+      if(cap>0&&cap<=A)warn.conv.push(`The valuation cap for ${name} has to be higher than the amount invested.`);
+      if(note&&amt<0.25)warn.conv.push(`In India a convertible note needs at least ₹25 lakh (0.25 crore) from each investor. ${name} has less.`);
+      if(at>st.rounds.length)warn.conv.push(`${name} turns into shares in your next round. Until you add that round, it owns no shares here.`);
+    }
+    return {j,kind:note?"note":"safe",name,amt,A,cap,post:c.capType!=="pre",d,at};
+  }).filter(c=>c.amt>0);
+  const shadeNo={};
+  // the same name is the same investor, in any round
+  function investor(name,i,via){
+    let h=holders.find(x=>x.type==="investor"&&sameName(x.name,name));
+    if(!h){shadeNo[i]=(shadeNo[i]==null?-1:shadeNo[i])+1;h={key:"i"+holders.filter(x=>x.type==="investor").length,name,type:"investor",color:shade(INV_C[i%INV_C.length],shadeNo[i]),shares:0,invested:0,via:[],since:i};holders.push(h)}
+    if(!h.via.includes(via))h.via.push(via);
+    return h;
+  }
   grant(0);
   const snap=()=>{const m={};holders.forEach(h=>m[h.key]=h.shares);return m};
   const stages=[{label:"Founding",shares:snap()}];
-  const rounds=[];let error=null;let prevPrice=null;
-  S.rounds.forEach((r,i)=>{
+  const rounds=[];let error=null,prevPrice=null;
+  st.rounds.forEach((r,i)=>{
     if(error)return;
     grant(i+1);
-    const pre=num(r.pre),inv=num(r.inv),P=lim(r.pool,MAX_POOL,warn.rounds,`The pool target for ${r.name||"Round "+(i+1)}`);
-    if(!(pre>0)||!(inv>0)){error=`Enter the pre-money and investment for ${r.name||"Round "+(i+1)} to include it.`;return}
-    const Spre=holders.reduce((s,h)=>s+h.shares,0);
-    if(Spre<=0){error="Enter each founder’s shares first, then the rounds.";return}
-    const k=(pre+inv)/pre;
-    if(P*k>=1){error=`The pool target for ${r.name||"Round "+(i+1)} is too large for a round of this size, so this round is left out.`;return}
-    let X=P>0?(P*Spre*k-pool.shares)/(1-P*k):0; if(X<0)X=0;
-    const before=snap();const fBefore=holders.filter(h=>h.type==="founder").reduce((s,h)=>s+h.shares,0)/Spre;
-    const price=pre*CR/(Spre+X);
-    const N=inv>0?inv*CR/price:0;
+    const nm=rname(i),pre=num(r.pre),P=lim(r.pool,MAX_POOL,warn.rounds,`The pool target for ${nm}`);
+    const list=(r.investors||[]).map((v,j)=>({name:String(v.name||"").trim()||(j?`${nm} investor ${j+1}`:`${nm} investor`),amt:Math.max(0,num(v.amt))})).filter(v=>v.amt>0),inv=sumBy(list,v=>v.amt);
+    if(!(pre>0)||!(inv>0)){error=`Enter the pre-money and investment for ${nm} to include it.`;return}
+    const S0=all(),fBefore=ofFounders()/S0;
+    if(S0<=0){error="Enter each founder’s shares first, then the rounds.";return}
+    const post=pre+inv,cv=conv.filter(c=>c.at===i+1),sol=solveRound(S0,pool.shares,pre,post,P,cv);
+    if(!sol){error=cv.length?`The SAFEs and notes that convert in ${nm}, with its ESOP pool, come to more than its pre-money. Check the amounts, the caps and the pre-money. This round is left out.`:`The pool target for ${nm} is too large for a round of this size, so this round is left out.`;return}
+    const {p,X}=sol,lp=Math.max(0,num(r.lp)),part=!!r.part;
+    const lot=(h,kind,shares,amt,cash)=>{h.shares+=shares;h.invested+=cash;lots.push({h:h.key,name:h.name,cls:i,round:nm,kind,shares,amt,cash,lp,part})};
     pool.shares+=X;
-    const h={key:"r"+i,name:r.investor||r.name||`Round ${i+1} investor`,round:r.name||`Round ${i+1}`,type:"investor",color:INV_C[i%INV_C.length],shares:N,invested:inv,lp:Math.max(0,num(r.lp)),part:!!r.part,idx:i};
-    holders.push(h);
-    const Spost=holders.reduce((s,x)=>s+x.shares,0);
-    const fAfter=holders.filter(x=>x.type==="founder").reduce((s,x)=>s+x.shares,0)/Spost;
-    rounds.push({name:r.name||`Round ${i+1}`,pre,inv,post:pre+inv,price,stepUp:prevPrice?price/prevPrice:null,X,N,poolPct:pool.shares/Spost,invPct:N/Spost,fBefore,fAfter,effPre:pre-X*price/CR,poolCostCr:X*price/CR});
+    const got=list.map(v=>{const h=investor(v.name,i,nm);lot(h,"round",v.amt/p,v.amt,v.amt);return {key:h.key,name:h.name,amt:v.amt}});
+    sol.list.forEach(c=>{const h=investor(c.name,i,`${c.kind==="note"?"Note":"SAFE"} → ${nm}`);c.key=h.key;lot(h,c.kind,c.shares,c.A,c.amt)});
+    const S1=all(),N=inv/p,price=p*CR;
+    rounds.push({name:nm,pre,inv,post,price,stepUp:prevPrice?price/prevPrice:null,X,N,P,poolPct:pool.shares/S1,invPct:N/S1,fBefore,fAfter:ofFounders()/S1,effPre:S0*p,poolCostCr:X*p,convCr:sumBy(sol.list,c=>c.shares)*p,conv:sol.list,investors:got,lp,part,S0});
     prevPrice=price;
-    stages.push({label:r.name||`Round ${i+1}`,shares:snap()});
+    stages.push({label:nm,shares:snap()});
   });
-  const seen={};S.rounds.forEach(r=>{const k=String(r.name||"").trim().toLowerCase();if(k){seen[k]=(seen[k]||0)+1;if(seen[k]===2)warn.rounds.push(`Two rounds are called “${String(r.name).trim()}”. Rename one, so you can tell them apart.`)}});
-  const total=holders.reduce((s,h)=>s+h.shares,0);
-  return {holders,stages,rounds,error,warn,total,pool};
+  const seen={};st.rounds.forEach(r=>{const k=String(r.name||"").trim().toLowerCase();if(k){seen[k]=(seen[k]||0)+1;if(seen[k]===2)warn.rounds.push(`Two rounds are called “${String(r.name).trim()}”. Rename one, so you can tell them apart.`)}});
+  return {holders,lots,stages,rounds,error,warn,total:all(),pool,conv,waiting:conv.filter(c=>c.at>rounds.length),raised:sumBy(rounds,r=>r.inv)+sumBy(conv,c=>c.amt),seniority:st.seniority,use:st.poolUsed===""||st.poolUsed==null?1:clamp(num(st.poolUsed),0,100)/100};
 }
-
-function waterfall(M,exit,seniority){
-  const inv=M.holders.filter(h=>h.type==="investor"&&h.shares>0);
-  const commonBase=M.holders.filter(h=>h.type!=="investor");
-  function pay(conv){
-    const out={};M.holders.forEach(h=>out[h.key]=0);
-    let rem=exit;
-    const prefHolders=inv.filter(h=>h.part||!conv[h.key]);
-    const tiers=seniority==="pari"?[prefHolders]:[...new Set(prefHolders.map(h=>h.idx))].sort((a,b)=>b-a).map(ix=>prefHolders.filter(h=>h.idx===ix));
-    for(const t of tiers){
-      const claim=t.reduce((s,h)=>s+h.lp*h.invested,0);if(claim<=0)continue;
-      const paid=Math.min(rem,claim);
-      t.forEach(h=>out[h.key]+=paid*(h.lp*h.invested)/claim);rem-=paid;
-    }
-    const sharers=[...commonBase,...inv.filter(h=>h.part||conv[h.key])];
-    const sh=sharers.reduce((s,h)=>s+h.shares,0);
-    if(rem>0&&sh>0)sharers.forEach(h=>out[h.key]+=rem*h.shares/sh);
-    return out;
+/* Who gets what in a sale of `exit` crore. Every block of preference shares either takes its preference or converts to common.
+   A block converts once a common share is worth more than its preference per share, so the blocks with the smallest preference
+   per share go first. Options that were never given out (M.use below 1) are cancelled and get nothing. */
+function waterfall(M,exit){
+  const lots=M.lots.filter(l=>l.shares>0),claim=l=>l.lp*l.amt,per=l=>claim(l)/l.shares,conv=lots.map(()=>false);
+  const common=M.holders.filter(h=>h.type!=="investor").map(h=>({h:h.key,sh:h.shares*(h.key==="pool"?M.use:1)}));
+  let owed=sumBy(lots,claim),sh=sumBy(common,c=>c.sh)+sumBy(lots,l=>l.part?l.shares:0);
+  for(const i of lots.map((l,i)=>i).filter(i=>!lots[i].part).sort((a,b)=>per(lots[a])-per(lots[b]))){
+    const left=Math.max(0,exit-owed),v=sh>0?left/sh:left>0?Infinity:0;
+    if(claim(lots[i])>0&&!(v>per(lots[i])*(1+1e-12)))break;
+    conv[i]=true;owed-=claim(lots[i]);sh+=lots[i].shares;
   }
-  const conv={};inv.forEach(h=>conv[h.key]=false);
-  for(let it=0;it<40;it++){
-    const cur=pay(conv);let best=null,gain=1e-9;
-    inv.filter(h=>!h.part).forEach(h=>{const t={...conv,[h.key]:!conv[h.key]};const alt=pay(t);const g=alt[h.key]-cur[h.key];if(g>gain){gain=g;best=h.key}});
-    if(!best)break;conv[best]=!conv[best];
-  }
-  return {out:pay(conv),conv};
+  const out={},got=lots.map(()=>0);M.holders.forEach(h=>out[h.key]=0);
+  const pref=lots.map((l,i)=>i).filter(i=>lots[i].part||!conv[i]);let rem=exit;
+  const tiers=M.seniority==="pari"?[pref]:[...new Set(pref.map(i=>lots[i].cls))].sort((a,b)=>b-a).map(c=>pref.filter(i=>lots[i].cls===c));
+  for(const t of tiers){const c=sumBy(t,i=>claim(lots[i]));if(c<=0)continue;const paid=Math.min(rem,c);t.forEach(i=>got[i]+=paid*claim(lots[i])/c);rem-=paid}
+  const share=lots.map((l,i)=>l.part||conv[i]?l.shares:0),base=sumBy(common,c=>c.sh)+sumBy(share,x=>x),each=base>0?rem/base:0;
+  common.forEach(c=>out[c.h]+=each*c.sh);
+  lots.forEach((l,i)=>{got[i]+=each*share[i];out[l.h]+=got[i]});
+  return {out,lots,conv,got,each};
+}
+const sumOut=(M,W,type)=>sumBy(M.holders,h=>h.type===type?W.out[h.key]||0:0);
+// what an investor takes, over all the rounds it holds shares from
+function takesOf(W,h){
+  if(h.type!=="investor")return {text:"Common",kind:""};
+  const ix=W.lots.map((l,i)=>i).filter(i=>W.lots[i].h===h.key),one=i=>W.lots[i].part?"Pref + shares":W.conv[i]?"Converts":`${nf(W.lots[i].lp,2)}x preference`,ts=ix.map(one),u=[...new Set(ts)];
+  if(u.length===1)return {text:u[0],kind:W.lots[ix[0]].part||W.conv[ix[0]]?"ok":"warn"};
+  const where=x=>listOf([...new Set(ix.filter((i,k)=>ts[k]===x).map(i=>W.lots[i].round))]);
+  return {text:"Mixed",kind:"warn",more:u.map(x=>x==="Converts"?`converts ${where(x)}`:`${x.replace(" preference","").replace("Pref","pref")} on ${where(x)}`).join(", ")};
 }
 
 /* ---------- inputs ---------- */
+const LPS=[0,1,1.5,2,3],lpOptions=v=>LPS.map(x=>`<option value="${x}" ${num(v)===x?"selected":""}>${x===0?"None":x+"x"}</option>`).join("");
+const options=(list,v)=>list.map(([k,l])=>`<option value="${k}" ${String(v)===String(k)?"selected":""}>${esc(l)}</option>`).join("");
+const roundName=i=>(S.rounds[i]&&S.rounds[i].name)||`Round ${i+1}`;
 function renderInputs(){
   $("company").value=S.company||"";
   $("pool0").value=S.pool0;
@@ -734,31 +872,58 @@ function renderInputs(){
     <label class="field">Shares<input type="number" min="0" step="1" data-f="${i}" data-k="shares" value="${esc(f.shares)}" placeholder="e.g. 6000"></label>
     ${S.founders.length>1?`<button class="icon" data-rmf="${i}" aria-label="Remove founder ${i+1}">×</button>`:"<span></span>"}
   </div>`).join("");
-  renderAdvisors();
+  renderAdvisors();renderConv();
   $("rounds").innerHTML=S.rounds.map((r,i)=>`<div class="round">
     <div class="round-head"><input type="text" data-r="${i}" data-k="name" value="${esc(r.name)}" aria-label="Round name">
       <button class="icon" data-rmr="${i}" aria-label="Remove ${esc(r.name)}">×</button></div>
-    <label class="field">Lead investor<input type="text" data-r="${i}" data-k="investor" value="${esc(r.investor)}" placeholder="e.g. ${esc(r.name||"Seed")} fund"></label>
-    <div class="row3">
-      <label class="field">Pre-money<input type="number" min="0" step="any" data-r="${i}" data-k="pre" value="${esc(r.pre)}" placeholder="₹ cr"></label>
-      <label class="field">Investment<input type="number" min="0" step="any" data-r="${i}" data-k="inv" value="${esc(r.inv)}" placeholder="₹ cr"></label>
-      <label class="field">Pool target %<input type="number" min="0" max="60" step="0.5" data-r="${i}" data-k="pool" value="${esc(r.pool)}" placeholder="e.g. 10"></label>
-    </div>
     <div class="row2">
-      <label class="field">Liquidation pref.<select data-r="${i}" data-k="lp">${[0,1,1.5,2,3].map(v=>`<option value="${v}" ${num(r.lp)===v?"selected":""}>${v===0?"None":v+"x"}</option>`).join("")}</select></label>
+      <label class="field">Pre-money, ₹ cr<input type="number" min="0" step="any" data-r="${i}" data-k="pre" value="${esc(r.pre)}" placeholder="e.g. 12"></label>
+      <label class="field">ESOP pool target, %<input type="number" min="0" max="60" step="0.5" data-r="${i}" data-k="pool" value="${esc(r.pool)}" placeholder="e.g. 10"></label>
+    </div>
+    ${r.investors.map((v,j)=>`<div class="inv${r.investors.length>1?"":" solo"}">
+      <label class="field">${j?`Investor ${j+1}`:"Lead investor"}<input type="text" list="investorNames" data-r="${i}" data-v="${j}" data-k="name" value="${esc(v.name)}" placeholder="e.g. ${esc(r.name||"Seed")} fund"></label>
+      <label class="field">Invests, ₹ cr<input type="number" min="0" step="any" data-r="${i}" data-v="${j}" data-k="amt" value="${esc(v.amt)}" placeholder="e.g. 3"></label>
+      ${r.investors.length>1?`<button class="icon" data-rmv="${i}:${j}" aria-label="Remove investor ${j+1} from ${esc(r.name)}">×</button>`:""}
+    </div>`).join("")}
+    <button class="more" data-addv="${i}">+ Add another investor</button><div class="pr" id="pr${i}"></div>
+    <div class="row2">
+      <label class="field">Liquidation pref.<select data-r="${i}" data-k="lp">${lpOptions(r.lp)}</select></label>
       <label class="chk"><input type="checkbox" data-r="${i}" data-k="part" ${r.part?"checked":""}> Participating</label>
     </div>
   </div>`).join("");
+  renderPlanInputs();
 }
 function renderAdvisors(){
-  const opts=[["0","At founding"],...S.rounds.map((r,i)=>[String(i+1),`Before ${r.name||"Round "+(i+1)}`])];
-  const A=S.advisors||(S.advisors=[]);
+  const opts=[[0,"At founding"],...S.rounds.map((r,i)=>[i+1,`Before ${roundName(i)}`])],A=S.advisors;
   $("advisors").innerHTML=A.length?A.map((a,i)=>`<div class="adv">
     <label class="field">Name<input type="text" data-a="${i}" data-k="name" value="${esc(a.name)}" placeholder="Mentor name"></label>
     <label class="field">Stake %<input type="number" min="0" max="20" step="0.05" data-a="${i}" data-k="pct" value="${esc(a.pct)}" placeholder="e.g. 1"></label>
-    <label class="field when">Granted<select data-a="${i}" data-k="at">${opts.map(([v,l])=>`<option value="${v}" ${String(num(a.at))===v?"selected":""}>${esc(l)}</option>`).join("")}</select></label>
+    <label class="field when">Granted<select data-a="${i}" data-k="at">${options(opts,num(a.at))}</select></label>
     <button class="icon" data-rma="${i}" aria-label="Remove ${esc(a.name)}">×</button>
   </div>`).join(""):`<p class="hint" style="margin:0 0 10px">No mentors yet. Typical grants are 0.25%–2%, usually vesting over 1–2 years.</p>`;
+}
+function renderConv(){
+  const at=[...S.rounds.map((r,i)=>[i+1,roundName(i)]),[S.rounds.length+1,S.rounds.length?"Next round (not added yet)":"First round (not added yet)"]];
+  $("conv").innerHTML=S.conv.map((c,i)=>`<div class="round">
+    <div class="conv-head">
+      <label class="field">Type<select data-c="${i}" data-k="type">${options([["safe","SAFE / iSAFE"],["note","Convertible note"]],c.type)}</select></label>
+      <label class="field">Investor<input type="text" list="investorNames" data-c="${i}" data-k="name" value="${esc(c.name)}" placeholder="e.g. Angel"></label>
+      <button class="icon" data-rmc="${i}" aria-label="Remove ${esc(c.name||"this one")}">×</button>
+    </div>
+    <div class="row3">
+      <label class="field">Amount, ₹ cr<input type="number" min="0" step="any" data-c="${i}" data-k="amt" value="${esc(c.amt)}" placeholder="e.g. 0.5"></label>
+      <label class="field">Cap, ₹ cr<input type="number" min="0" step="any" data-c="${i}" data-k="cap" value="${esc(c.cap)}" placeholder="if any"></label>
+      <label class="field">Discount, %<input type="number" min="0" max="80" step="any" data-c="${i}" data-k="disc" value="${esc(c.disc)}" placeholder="if any"></label>
+    </div>
+    ${c.type==="note"?`<div class="row2">
+      <label class="field">Interest, % a year<input type="number" min="0" step="any" data-c="${i}" data-k="rate" value="${esc(c.rate)}" placeholder="0 if none"></label>
+      <label class="field">Months until it converts<input type="number" min="0" step="1" data-c="${i}" data-k="months" value="${esc(c.months)}" placeholder="e.g. 12"></label>
+    </div>`:""}
+    <div class="row2">
+      <label class="field">The cap is<select data-c="${i}" data-k="capType">${options([["post","Post-money"],["pre","Pre-money"]],c.capType)}</select></label>
+      <label class="field">Converts in<select data-c="${i}" data-k="at">${options(at,clamp(num(c.at)||1,1,S.rounds.length+1))}</select></label>
+    </div>
+  </div>`).join("");
 }
 // asks only when there is something of the user's to lose
 function askFirst(title,text,yes,go){
@@ -768,37 +933,56 @@ function askFirst(title,text,yes,go){
   $("askTitle").textContent=title;$("askText").textContent=text;$("askYes").textContent=yes;
   d.onclose=()=>{d.onclose=null;if(d.returnValue==="yes")go()};d.returnValue="";d.showModal();
 }
+// every change to the numbers ends here: it is the user's now, it is saved, and the page follows
+function changed(inputsToo){S.isExample=false;save();if(inputsToo)renderInputs();renderOutputs()}
 document.addEventListener("input",e=>{
-  const t=e.target;
-  if(t.closest&&t.closest(".grid")&&t.id!=="exit"&&t.id!=="exitRange")S.isExample=false;
-  if(t.id==="company"){S.company=t.value}
-  else if(t.id==="pool0"){S.pool0=t.value}
-  else if(t.id==="seniority"){S.seniority=t.value}
-  else if(t.dataset.f!=null){S.founders[+t.dataset.f][t.dataset.k]=t.dataset.k==="shares"?t.value:t.value}
-  else if(t.dataset.a!=null){const k=t.dataset.k;S.advisors[+t.dataset.a][k]=k==="at"?num(t.value):t.value}
-  else if(t.dataset.r!=null){const k=t.dataset.k;S.rounds[+t.dataset.r][k]=k==="part"?t.checked:k==="lp"?num(t.value):t.value;if(k==="name")renderAdvisors()}
-  else if(t.id==="exit"||t.id==="exitRange"){S.exit=num(t.value);const o=t.id==="exit"?$("exitRange"):$("exit");if(o)o.value=S.exit;save();renderExit(compute());return}
-  else return;
-  save();renderOutputs();
-});
-document.addEventListener("click",e=>{
-  const t=e.target.closest("button");if(!t)return;
-  if(["addAdvisor","addFounder","addRound"].includes(t.id)||t.dataset.rmf!=null||t.dataset.rmr!=null||t.dataset.rma!=null)S.isExample=false;
-  if(t.id==="addAdvisor"){(S.advisors||(S.advisors=[])).push({name:"",pct:"",at:0});save();renderAdvisors();renderOutputs()}
-  else if(t.dataset.rma!=null){S.advisors.splice(+t.dataset.rma,1);save();renderAdvisors();renderOutputs()}
-  else if(t.id==="addFounder"){S.founders.push({name:"",shares:""});save();renderInputs();renderOutputs()}
-  else if(t.dataset.rmf!=null){S.founders.splice(+t.dataset.rmf,1);save();renderInputs();renderOutputs()}
-  else if(t.id==="addRound"){
-    S.rounds.push({name:nextRoundName(),investor:"",pre:"",inv:"",pool:"",lp:1,part:false});
-    save();renderInputs();renderOutputs();
+  const t=e.target,d=t.dataset||{},k=d.k;
+  if(t.id==="exit"||t.id==="exitRange"||t.id==="poolUsed"){
+    if(t.id==="poolUsed")S.poolUsed=t.value===""?100:clamp(num(t.value),0,100);
+    else{S.exit=Math.max(0,num(t.value));const o=t.id==="exit"?$("exitRange"):$("exit");if(o)o.value=S.exit}
+    save();renderExit(compute());if(t.id==="poolUsed")renderPlan();return;
   }
-  else if(t.dataset.rmr!=null){const ri=+t.dataset.rmr;S.rounds.splice(ri,1);(S.advisors||[]).forEach(a=>{const at=num(a.at);if(at===ri+1)a.at=0;else if(at>ri+1)a.at=at-1});save();renderInputs();renderOutputs()}
-  else if(t.id==="reset"){askFirst("Go back to the example?","This removes everything you typed here.","Show the Example",()=>{S=example();save();renderInputs();renderOutputs()})}
+  if(t.id==="company")S.company=t.value;
+  else if(t.id==="pool0")S.pool0=t.value;
+  else if(t.id==="seniority")S.seniority=t.value;
+  else if(t.id==="cmpAt")S.cmp.at=num(t.value);
+  else if(d.f!=null)S.founders[+d.f][k]=t.value;
+  else if(d.a!=null)S.advisors[+d.a][k]=k==="at"?num(t.value):t.value;
+  else if(d.c!=null){S.conv[+d.c][k]=k==="at"?num(t.value):t.value;if(k==="type"){renderConv();const s=document.querySelector(`[data-c="${d.c}"][data-k="type"]`);if(s)s.focus()}}
+  else if(d.v!=null)S.rounds[+d.r].investors[+d.v][k]=t.value;
+  else if(d.r!=null){S.rounds[+d.r][k]=k==="part"?t.checked:k==="lp"?num(t.value):t.value;if(k==="name"){renderAdvisors();renderConv();renderPlanInputs(true)}}
+  else if(d.o!=null)S.cmp[d.o][k]=k==="part"?t.checked:k==="lp"?num(t.value):t.value;
+  else if(d.p!=null)S.plan[d.p]=t.value;
+  else return;
+  changed();
+});
+function addRound(r){S.rounds.push(r)}
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button");if(!t)return;const d=t.dataset;
+  const focusLast=q=>{const x=document.querySelectorAll(q);if(x.length)x[x.length-1].focus({preventScroll:true})};
+  if(t.id==="addAdvisor"){S.advisors.push({name:"",pct:"",at:0});changed(true);focusLast('[data-a][data-k="name"]')}
+  else if(d.rma!=null){S.advisors.splice(+d.rma,1);changed(true)}
+  else if(t.id==="addFounder"){S.founders.push({name:"",shares:""});changed(true);focusLast('[data-f][data-k="name"]')}
+  else if(d.rmf!=null){S.founders.splice(+d.rmf,1);changed(true)}
+  else if(t.id==="addConv"){S.conv.push({type:"safe",name:"",amt:"",cap:"",capType:"post",disc:"",rate:"",months:"",at:1});changed(true);focusLast('[data-c][data-k="name"]')}
+  else if(d.rmc!=null){S.conv.splice(+d.rmc,1);changed(true)}
+  else if(t.id==="addRound"){addRound({name:nextRoundName(),pre:"",pool:"",lp:1,part:false,investors:[{name:"",amt:""}]});changed(true)}
+  else if(d.addv!=null){S.rounds[+d.addv].investors.push({name:"",amt:""});changed(true);focusLast(`[data-r="${d.addv}"][data-v][data-k="name"]`)}
+  else if(d.rmv!=null){const [i,j]=d.rmv.split(":").map(Number);S.rounds[i].investors.splice(j,1);changed(true)}
+  else if(d.rmr!=null){
+    const ri=+d.rmr;S.rounds.splice(ri,1);
+    S.advisors.forEach(a=>{const at=num(a.at);if(at===ri+1)a.at=0;else if(at>ri+1)a.at=at-1});
+    S.conv.forEach(c=>{const at=num(c.at);if(at>ri+1)c.at=at-1});
+    if(num(S.cmp.at)>ri+1)S.cmp.at--;
+    changed(true);
+  }
+  else if(d.use!=null)useOffer(d.use);
+  else if(t.id==="reset")askFirst("Go back to the example?","This removes everything you typed here.","Show the Example",()=>{S=example();save();renderInputs();renderOutputs()});
+  else if(t.id==="clear")askFirst("Clear your numbers?","This removes everything you typed here.","Clear Everything",()=>{S=blank();save();renderInputs();renderOutputs();$("company").focus({preventScroll:true})});
   else if(t.id==="go"||t.id==="go2"){const M=compute();if(!(M.total>0)){alert("Enter each founder’s shares first, then your funding rounds.");return}renderOutputs();window.__userScrolled=true;window.scrollTo({top:0,behavior:"smooth"});const h=document.querySelector(".hero-art");if(h){h.classList.remove("flash");void h.offsetWidth;h.classList.add("flash")}}
-  else if(t.id==="clear"){askFirst("Clear your numbers?","This removes everything you typed here.","Clear Everything",()=>{S=JSON.parse(JSON.stringify(BLANK));save();renderInputs();renderOutputs();$("company").focus({preventScroll:true})})}
-  else if(t.id==="xlsx"){downloadXlsx()}
-  else if(t.id==="pdf"){downloadReport(t)}
-  else if(t.dataset.tab){document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b===t?"true":"false"));document.querySelectorAll(".tabpanel").forEach(p=>p.hidden=p.id!=="tab-"+t.dataset.tab)}
+  else if(t.id==="xlsx")downloadXlsx(t);
+  else if(t.id==="pdf"||t.id==="pdf2")downloadReport(t);
+  else if(d.tab){document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b===t?"true":"false"));document.querySelectorAll(".tabpanel").forEach(p=>p.hidden=p.id!=="tab-"+d.tab)}
 });
 
 /* ---------- outputs ---------- */
@@ -808,24 +992,35 @@ function renderTitle(){
   $("saveNote").textContent=!mine?"Change any number to make it yours.":!saveOK?"This browser doesn’t allow saving, so these numbers will be gone when you close the page.":hasData(S)?"Saved in this browser only. Nothing is uploaded.":"What you type is saved in this browser only. Nothing is uploaded.";
 }
 // Seed, Series A, Series B… the next one after the latest name in use
-function nextRoundName(){
-  const list=["Seed",..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map((c,i)=>i?"Series "+c:c),used=S.rounds.map(r=>String(r.name||"").trim().toLowerCase());
+function nextRoundName(rounds){
+  const list=["Seed",..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map((c,i)=>i?"Series "+c:c),used=(rounds||S.rounds).map(r=>String(r.name||"").trim().toLowerCase());
   let at=-1;list.forEach((n,i)=>{if(used.includes(n.toLowerCase()))at=i});
-  return list[at+1]||`Round ${S.rounds.length+1}`;
+  return list[at+1]||`Round ${used.length+1}`;
 }
+const plural=(n,w)=>`${n} ${w}${n===1?"":"s"}`;
+function raisedText(M){const s=M.conv.filter(c=>c.kind==="safe").length,n=M.conv.length-s;return "across "+listOf([plural(M.rounds.length,"round"),s&&plural(s,"SAFE"),n&&plural(n,"note")].filter(Boolean))}
 function renderOutputs(){
   const M=compute();
   const msg=a=>a.map(x=>`<div class="err">${esc(x)}</div>`).join("");
-  $("founderMsg").innerHTML=msg(M.warn.founders);$("advisorMsg").innerHTML=msg(M.warn.advisors);$("roundErr").innerHTML=msg((M.error?[M.error]:[]).concat(M.warn.rounds));renderTitle();
-  const fEnd=M.total>0?M.holders.filter(h=>h.type==="founder").reduce((s,h)=>s+h.shares,0)/M.total:null;
+  $("founderMsg").innerHTML=msg(M.warn.founders);$("advisorMsg").innerHTML=msg(M.warn.advisors);$("convMsg").innerHTML=msg(M.warn.conv);$("roundErr").innerHTML=msg((M.error?[M.error]:[]).concat(M.warn.rounds));renderTitle();
+  $("investorNames").innerHTML=M.holders.filter(h=>h.type==="investor").map(h=>`<option value="${esc(h.name)}"></option>`).join("");
+  S.rounds.forEach((r,i)=>{const el=$("pr"+i);if(el)el.innerHTML=proRata(M,i)});
+  const fEnd=M.total>0?founderShare(M,M.stages[M.stages.length-1]):null;
   const last=M.rounds[M.rounds.length-1];
-  const raised=M.rounds.reduce((s,r)=>s+r.inv,0);
   $("kpis").innerHTML=`
     <div class="kpi"><span>Founders own today</span><b>${fEnd==null?"—":pct(fEnd)}</b><small>${fEnd==null?"enter founder shares":"fully diluted"}</small></div>
-    <div class="kpi"><span>Total raised</span><b>${M.rounds.length?cr(raised,0):"—"}</b><small>across ${M.rounds.length} round${M.rounds.length===1?"":"s"}</small></div>
+    <div class="kpi"><span>Total raised</span><b>${M.raised>0?cr(M.raised,M.raised<100?1:0):"—"}</b><small>${raisedText(M)}</small></div>
     <div class="kpi"><span>Latest post-money</span><b>${last?cr(last.post,0):"—"}</b><small>${last?esc(last.name):"no rounds yet"}</small></div>
     <div class="kpi"><span>Latest price per share</span><b>${last?rs(last.price):"—"}</b><small>${last&&last.stepUp?nf(last.stepUp,1)+"x the previous round":"&nbsp;"}</small></div>`;
-  renderOwnership(M);renderRounds(M);renderExit(M);renderLinked();
+  renderMini(M,fEnd,last);
+  renderOwnership(M);renderRounds(M);renderExit(M);renderLinked();renderPlan();
+}
+// under each round: the total when several invest, and what earlier investors would put in to keep their stake
+function proRata(M,i){
+  const r=M.rounds[i];if(!r)return "";const st=M.stages[i].shares,tot=sumBy(Object.values(st),x=>x)||1,out=[];
+  if(r.investors.length>1)out.push(`Round total: ${cr(r.inv,2)}.`);
+  const seen=new Set();r.investors.forEach(v=>{const own=(st[v.key]||0)/tot;if(own>0&&!seen.has(v.key)){seen.add(v.key);out.push(`${esc(v.name)} already owned ${pct(own)}. Its pro-rata share of this round is ${cr(own*r.inv,2)}.`)}});
+  return out.join(" ");
 }
 const founderShare=(M,st)=>{const tot=Object.values(st.shares).reduce((a,b)=>a+b,0)||1;return M.holders.filter(h=>h.type==="founder").reduce((a,h)=>a+(st.shares[h.key]||0),0)/tot};
 // what the founders' stake is worth after each round, and whether the last round was good news
@@ -848,74 +1043,249 @@ function renderOwnership(M){
   let t=`<div class="tbl pin"><table><thead><tr><th>Shareholder</th>${M.stages.map(s=>`<th>${esc(s.label)}</th>`).join("")}<th>Shares today</th></tr></thead><tbody>`;
   M.holders.forEach(h=>{
     if(h.shares<=0&&h.type!=="founder")return;
-    t+=`<tr><td><i class="sw" style="background:${h.color}"></i>${esc(h.name)}${h.type==="investor"?`<span class="sub">${esc(h.round)}</span>`:""}</td>`;
+    t+=`<tr><td><i class="sw" style="background:${h.color}"></i>${esc(h.name)}${h.type==="investor"?`<span class="sub">${esc(h.via.join(", "))}</span>`:""}</td>`;
     M.stages.forEach(st=>{const tot=Object.values(st.shares).reduce((a,b)=>a+b,0)||1;const v=st.shares[h.key];t+=`<td>${v!=null&&v>0?pct(v/tot):v===0&&h.type!=="investor"?"0%":""}</td>`});
     t+=`<td>${nf(h.shares,0)}</td></tr>`;
   });
   t+=`<tr class="total"><td>Total</td>${M.stages.map(()=>"<td>100%</td>").join("")}<td>${nf(M.total,0)}</td></tr></tbody></table></div>`;
-  const fE=M.holders.filter(h=>h.type==="founder").reduce((s,h)=>s+h.shares,0)/(M.total||1);
-  const V=founderValue(M);
+  const fE=founderShare(M,M.stages[M.stages.length-1]),V=founderValue(M);
   const q=!V?"":V.fell?quip(`Founders went from ${pct(V.from,0)} to ${pct(fE,0)}${V.down?", and the last round was a down round":""}. Their stake is worth ${cr(V.now)} on paper, down from ${cr(V.peak)}. Less pizza, and a smaller one.`):V.down?quip(`Founders went from ${pct(V.from,0)} to ${pct(fE,0)}, and the last round was a down round: each share is worth less than before.`):quip(`Founders went from ${pct(V.from,0)} to ${pct(fE,0)}. That’s not losing the pizza; it’s sharing a much bigger one.`,true);
   $("tab-own").innerHTML=`<div class="card"><h3>Ownership After Each Round</h3><p class="hint">Fully diluted, including the ESOP pool.</p>${legend}${bars}</div>${t}${q}`;
 }
+// the round where the headline pre-money and what existing owners got are furthest apart
+const quietRound=M=>M.rounds.reduce((a,r)=>r.pre-r.effPre>(a?a.pre-a.effPre:1e-6)?r:a,null);
+const quietParts=r=>listOf([r.poolCostCr>1e-6&&`${cr(r.poolCostCr,1)} of new ESOP shares`,r.convCr>1e-6&&`${cr(r.convCr,1)} of SAFEs and notes turning into shares`].filter(Boolean));
+const KINDS={safe:"SAFE",note:"Convertible note"},byText=c=>c.by==="cap"?`${cr(c.cap,2)} cap`:c.by==="discount"?`${pct(c.d)} discount`:"the round price";
 function renderRounds(M){
   if(!M.rounds.length){$("tab-rounds").innerHTML=`<div class="card"><p class="hint">Add a round to see its economics.</p></div>`;return}
-  const rows=[["Pre-money",r=>cr(r.pre)],["Investment",r=>cr(r.inv)],["Post-money",r=>cr(r.post)],["Price per share",r=>rs(r.price)],["Step-up",r=>r.stepUp?nf(r.stepUp,1)+"x":"—"],["Investor stake",r=>pct(r.invPct)],["New pool shares",r=>nf(r.X,0)],["Effective pre-money",r=>cr(r.effPre),"what founders really sold at"],["Founders before",r=>pct(r.fBefore)],["Founders after",r=>pct(r.fAfter)]];
+  const some=M.rounds.some(r=>r.conv.length);
+  const rows=[["Pre-money",r=>cr(r.pre)],["Investment",r=>cr(r.inv)],["Post-money",r=>cr(r.post)],["Price per share",r=>rs(r.price)],["Step-up",r=>r.stepUp?nf(r.stepUp,1)+"x":"—"],["New investors own",r=>pct(r.invPct)],["New ESOP shares",r=>nf(r.X,0)],some&&["Shares from SAFEs and notes",r=>r.conv.length?nf(sumBy(r.conv,c=>c.shares),0):"—"],["Effective pre-money",r=>cr(r.effPre),"what existing owners really got"],["Founders before",r=>pct(r.fBefore)],["Founders after",r=>pct(r.fAfter)]].filter(Boolean);
   const t=`<div class="tbl pin"><table><thead><tr><th></th>${M.rounds.map(r=>`<th>${esc(r.name)}</th>`).join("")}</tr></thead><tbody>${rows.map(([l,f,sub])=>`<tr${sub||l==="Founders after"?' class="key"':""}><td>${l}${sub?`<span class="sub">${sub}</span>`:""}</td>${M.rounds.map(r=>`<td>${f(r)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
-  const biggest=M.rounds.reduce((a,r)=>r.poolCostCr>(a?a.poolCostCr:0)?r:a,null);
-  const note=biggest&&biggest.poolCostCr>0?`<div class="callout">In ${esc(biggest.name)}, topping up the pool before the round is worth ${cr(biggest.poolCostCr)} of the ${cr(biggest.pre)} headline pre-money. Founders effectively sold at ${cr(biggest.effPre)}, about ${pct(biggest.poolCostCr/biggest.pre,0)} below the number in the press release.</div>`:"";
-  $("tab-rounds").innerHTML=`<div class="card"><h3>What Each Round Cost the Existing Shareholders</h3><p class="hint">Effective pre-money removes the value of new pool shares created just before the round.</p></div>${t}${note}`;
+  const big=quietRound(M);
+  const note=big?`<div class="callout">The ${cr(big.pre)} headline pre-money of ${esc(big.name)} includes ${quietParts(big)}. So the shares that were already there were valued at ${cr(big.effPre)}, about ${pct(1-big.effPre/big.pre,0)} below the number in the press release.</div>`:"";
+  const cv=some?`<div class="card" style="margin-top:14px"><h3>How the SAFEs and Notes Converted</h3><p class="hint">Each one takes the better of its cap and its discount. A lower price means more shares for the same money.</p><div class="tbl fit"><table><thead><tr><th>Investor</th><th>Put in</th><th>Price paid</th><th class="wide">Round price</th><th>Owns after</th><th>Now worth</th></tr></thead><tbody>${M.rounds.map((r,i)=>{const tot=sumBy(Object.values(M.stages[i+1].shares),x=>x);return r.conv.map(c=>`<tr><td>${esc(c.name)}<span class="sub">${KINDS[c.kind]}, ${esc(r.name)}, by ${byText(c)}</span></td><td>${cr(c.amt,2)}</td><td>${rs(c.price*CR)}</td><td class="wide">${rs(r.price)}</td><td>${pct(c.shares/tot)}</td><td>${cr(c.shares*r.price/CR,2)}</td></tr>`).join("")}).join("")}</tbody></table></div></div>`:"";
+  $("tab-rounds").innerHTML=`<div class="card"><h3>What Each Round Cost the Existing Owners</h3><p class="hint">Effective pre-money leaves out the new ESOP shares${some?" and the SAFEs and notes that turned into shares":""}, because only the existing owners pay for them.</p></div>${t}${note}${cv}`;
 }
+// the sale values shown in the tables: multiples of the money raised, and the latest valuation
+function saleValues(M){const last=M.rounds[M.rounds.length-1],put=sumBy(M.lots,l=>l.cash);return {put,last,list:[0.5,1,2,3,5].map(m=>m*put).concat([last.post,last.post*2]).filter((v,i,a)=>a.findIndex(x=>Math.abs(x-v)<1e-9)===i).sort((a,b)=>a-b)}}
+const exitOf=M=>fin(S.exit)&&S.exit>=0?S.exit:M.rounds.length?M.rounds[M.rounds.length-1].post:0;
+// founders' stake among the shares that are actually paid (unused options are cancelled)
+const paidShare=M=>sumBy(M.holders,h=>h.type==="founder"?h.shares:0)/((M.total-M.pool.shares*(1-M.use))||1);
 function renderExit(M){
-  const el=$("tab-exit");
-  const invs=M.holders.filter(h=>h.type==="investor"&&h.shares>0);
-  if(!invs.length){el.innerHTML=`<div class="card"><p class="hint">Add a funding round to model an exit.</p></div>`;return}
-  const last=M.rounds[M.rounds.length-1];
-  const maxR=Math.max(50,Math.ceil((last?last.post:100)*4/50)*50);
-  const exit=fin(S.exit)&&S.exit>=0?S.exit:last.post;
-  const {out,conv}=waterfall(M,exit,S.seniority);
-  const maxPay=Math.max(...Object.values(out),1);
+  const el=$("tab-exit"),last=M.rounds[M.rounds.length-1];
+  if(!last){el.innerHTML=`<div class="card"><p class="hint">Add a funding round to model an exit.</p></div>`;return}
+  const maxR=Math.max(50,Math.ceil(last.post*4/50)*50),exit=exitOf(M),W=waterfall(M,exit),{out}=W;
+  const maxPay=Math.max(...Object.values(out),1e-9);
   let t=`<div class="tbl fit"><table><thead><tr><th>Shareholder</th><th class="wide">Owns</th><th>Gets</th><th>Share of sale</th><th class="wide">Takes</th><th>Return</th></tr></thead><tbody>`;
   M.holders.forEach(h=>{
     if(h.shares<=0)return;
-    const p=out[h.key]||0;const own=h.shares/M.total;const sp=exit>0?p/exit:0;
-    let takes="Common",pill=takes;if(h.type==="investor"){takes=h.part?"Pref + shares":conv[h.key]?"Converts":`${nf(h.lp,1)}x preference`;pill=`<span class="pill${!h.part&&!conv[h.key]?" warn":""}">${takes}</span>`}
-    t+=`<tr><td><i class="sw" style="background:${h.color}"></i>${esc(h.name)}<span class="sub narrow">owns ${pct(own)} · ${takes.toLowerCase()}</span></td><td class="wide">${pct(own)}</td><td>${cr(p,2)}<div class="payout-bar"><i style="width:${p/maxPay*100}%;background:${h.color}"></i></div></td><td>${pct(sp)}</td><td class="wide">${pill}</td><td>${h.type==="investor"&&h.invested>0?nf(p/h.invested,2)+"x":""}</td></tr>`;
+    const p=out[h.key]||0,own=h.shares/M.total,sp=exit>0?p/exit:0,k=takesOf(W,h),part=h.key==="pool"&&M.use<1?`${pct(M.use,0)} of the pool given out`:"";
+    t+=`<tr><td><i class="sw" style="background:${h.color}"></i>${esc(h.name)}${part?`<span class="sub">${part}</span>`:""}<span class="sub narrow">owns ${pct(own)} · ${(k.more?esc(k.more):k.text.toLowerCase())}</span></td><td class="wide">${pct(own)}</td><td>${cr(p,2)}<div class="payout-bar"><i style="width:${p/maxPay*100}%;background:${h.color}"></i></div></td><td>${pct(sp)}</td><td class="wide">${k.kind?`<span class="pill${k.kind==="warn"?" warn":""}">${k.text}</span>${k.more?`<span class="sub">${esc(k.more)}</span>`:""}`:k.text}</td><td>${h.invested>0?nf(p/h.invested,2)+"x":""}</td></tr>`;
   });
-  t+=`<tr class="total"><td>Total</td><td class="wide">100%</td><td>${cr(exit,2)}</td><td>100%</td><td class="wide"></td><td></td></tr></tbody></table></div>`;
-  const founders=M.holders.filter(h=>h.type==="founder");
-  const fOwn=founders.reduce((s,h)=>s+h.shares,0)/M.total;
-  const fGet=exit>0?founders.reduce((s,h)=>s+out[h.key],0)/exit:0;
-  const gap=fOwn-fGet;
-  const call=exit>0&&gap>0.005?`<div class="callout">At ${cr(exit,0)}, founders own ${pct(fOwn)} but receive ${pct(fGet)} of the proceeds. The ${nf(gap*100,1)} point gap is the preference overhang: investors are taking their money back first instead of sharing pro rata.</div>`:"";
-  const totInv=invs.reduce((s,h)=>s+h.invested,0);
-  const multiples=[0.5,1,2,3,5].map(m=>m*totInv).concat([last.post,last.post*2]).filter((v,i,a)=>a.indexOf(v)===i).sort((a,b)=>a-b);
+  t+=`<tr class="total"><td>Total</td><td class="wide">100%</td><td>${cr(exit,2)}</td><td>${exit>0?"100%":"—"}</td><td class="wide"></td><td></td></tr></tbody></table></div>`;
+  const fOwn=paidShare(M),fCr=sumOut(M,W,"founder"),fGet=exit>0?fCr/exit:0,gap=fOwn-fGet;
+  let call=exit>0&&gap>0.005?`<div class="callout">At ${cr(exit,0)}, founders own ${pct(fOwn)}${M.use<1?" of the shares being paid":""} but receive ${pct(fGet)} of the proceeds. The ${nf(gap*100,1)} point gap is the preference overhang: investors are taking their money back first instead of sharing pro rata.</div>`:"";
+  if(M.use<1&&M.pool.shares>0){const full=sumOut(M,waterfall({...M,use:1},exit),"founder");if(fCr-full>0.005)call+=`<div class="callout good">Options that were never given out are cancelled in a sale. With ${pct(M.use,0)} of the pool given out, founders get ${cr(fCr-full,1)} more than if all of it had been.</div>`}
+  if(M.waiting.length)call+=`<div class="callout">${cr(sumBy(M.waiting,c=>c.amt),2)} from ${esc(listOf(M.waiting.map(c=>c.name)))} has not turned into shares yet, so it is missing from this sale. Add the round it converts in.</div>`;
+  const X=saleValues(M);
   let sens=`<div class="tbl fit" style="margin-top:12px"><table><thead><tr><th>Exit value</th><th>Founders get</th><th>Founders’ share</th><th>Investors get</th><th class="wide">ESOP gets</th></tr></thead><tbody>`;
-  multiples.forEach(v=>{const w=waterfall(M,v,S.seniority).out;const fg=founders.reduce((s,h)=>s+w[h.key],0);const ig=invs.reduce((s,h)=>s+w[h.key],0);sens+=`<tr><td>${cr(v,0)}${Math.abs(v-last.post)<1e-9?` <span class="sub">latest post-money</span>`:Math.abs(v-last.post*2)<1e-9?` <span class="sub">2x latest post-money</span>`:` <span class="sub wide">${nf(v/totInv,1)}x money raised</span>`}</td><td>${cr(fg,1)}</td><td>${pct(v>0?fg/v:0)}</td><td>${cr(ig,1)}</td><td class="wide">${cr(w.pool,1)}</td></tr>`});
+  X.list.forEach(v=>{const w=waterfall(M,v),fg=sumOut(M,w,"founder");sens+=`<tr><td>${cr(v,0)}${Math.abs(v-last.post)<1e-9?` <span class="sub">latest post-money</span>`:Math.abs(v-last.post*2)<1e-9?` <span class="sub">2x latest post-money</span>`:` <span class="sub wide">${nf(v/X.put,1)}x money raised</span>`}</td><td>${cr(fg,1)}</td><td>${pct(v>0?fg/v:0)}</td><td>${cr(sumOut(M,w,"investor"),1)}</td><td class="wide">${cr(w.out.pool,1)}</td></tr>`});
   sens+=`</tbody></table></div>`;
-  const sen=S.seniority==="pari"?"pari passu":"stacked, latest round first";
   if(!$("exitOut")){
     el.innerHTML=`<div class="card"><h3>Who Gets Paid at Exit</h3><p class="hint">Sale proceeds to shareholders, after debt. Seniority: <span id="senTxt"></span> (change it under Company at founding).</p>
-    <div class="exit-ctl"><label class="field">Exit value, ₹ crore<input type="number" id="exit" min="0" step="any"></label><label class="range field">Drag to test<input type="range" id="exitRange" min="0" step="1"></label></div>
+    <div class="exit-ctl"><label class="field">Exit value, ₹ crore<input type="number" id="exit" min="0" step="any"></label><label class="range field">Drag to test<input type="range" id="exitRange" min="0" step="1"></label><label class="field">ESOP pool given out, %<input type="number" id="poolUsed" min="0" max="100" step="5"></label></div>
     <div id="exitOut"></div></div>
     <div class="card"><h3>How the Split Changes With Exit Value</h3><p class="hint">Low exits are where preferences bite; high exits are where everyone converts and ownership decides.</p><div id="exitSens"></div></div>`;
   }
-  $("senTxt").textContent=sen;
-  const ei=$("exit"),er=$("exitRange");
+  $("senTxt").textContent=M.seniority==="pari"?"pari passu":"stacked, latest round first";
+  const ei=$("exit"),er=$("exitRange"),pu=$("poolUsed");
   er.max=maxR;
   if(document.activeElement!==ei)ei.value=exit;
   if(document.activeElement!==er)er.value=Math.min(exit,maxR);
+  if(document.activeElement!==pu)pu.value=nf(M.use*100,1);
   let eq="";
-  if(exit>0){if(fGet<0.005)eq=quip("Ouch. At this price the investors eat first and the founders get the pizza box.");else if(gap>0.05)eq=quip("Preferences are eating first. Try a higher exit value and watch the founders’ share catch up.");else eq=quip("Everyone converts and ownership decides. The founders can finally order dessert.",true)}
+  if(exit>0){if(fGet<0.005)eq=quip("Ouch. At this price the investors eat first and the founders get the pizza box.");else if(gap>0.05)eq=quip("Preferences are eating first. Try a higher exit value and watch the founders’ share catch up.");else if(W.lots.every((l,i)=>W.conv[i]))eq=quip("Everyone converts and ownership decides. The founders can finally order dessert.",true);else eq=quip("The founders get close to their full share here, though some investors still take their preference.",true)}
   $("exitOut").innerHTML=t+call+eq;
   $("exitSens").innerHTML=sens;
 }
+// phones: the main results stay in view while you type
+function renderMini(M,fEnd,last){
+  $("mini").innerHTML=fEnd==null?`<span>Enter each founder’s shares to start</span>`:`<span>Founders own <b>${pct(fEnd)}</b></span><span>${last?`${esc(cut(last.name,14))} post-money <b>${cr(last.post,0)}</b>`:"No rounds yet"}</span><a href="#kpis" aria-label="Go to the results">Results ↓</a>`;
+}
 
-
+/* ---------- your next round: two offers compared, and the valuation you need ---------- */
+const offerName=(k,o)=>String(o.investor||"").trim()||`Offer ${k}`;
+const offerFilled=o=>num(o.pre)>0&&num(o.inv)>0;
+// the cap table with one of the offers as its next round, or in place of a round that is already there
+function offerModel(st,k){
+  const o=st.cmp[k],at=clamp(Math.round(num(st.cmp.at)),0,st.rounds.length),keep=at?at-1:st.rounds.length;
+  const name=at?st.rounds[keep].name||`Round ${at}`:nextRoundName(st.rounds);
+  const round={name,pre:o.pre,pool:o.pool,lp:o.lp,part:o.part,investors:[{name:o.investor||`Offer ${k} investor`,amt:o.inv}]};
+  const M=compute({...st,advisors:st.advisors.filter(a=>num(a.at)<=keep+1),conv:st.conv.filter(c=>num(c.at)<=keep+1),rounds:[...st.rounds.slice(0,keep),round]});
+  return {k,o,at,name,round,label:`Offer ${k}`,M,ok:offerFilled(o)&&M.rounds.length===keep+1,r:M.rounds[keep],before:M.rounds[keep-1]};
+}
+const foundersGet=(M,E)=>sumOut(M,waterfall(M,E),"founder");
+const twoDigits=x=>{if(!(x>0))return 0;const p=Math.pow(10,Math.floor(Math.log10(x))-1);return Math.round(x/p)*p};
+// the sale price above which the newest investor gives up the preference and shares like everyone else
+function convertsAt(X){
+  const i=X.M.lots.filter(l=>l.shares>0).findIndex(l=>l.cls===X.M.rounds.length-1&&l.kind==="round"),l=X.M.lots.filter(l=>l.shares>0)[i];
+  if(!l||l.part)return Infinity;if(!(l.lp>0))return 0;
+  let lo=0,hi=X.r.post;const on=E=>waterfall(X.M,E).conv[i];for(let n=0;n<60&&!on(hi);n++)hi*=2;
+  for(let n=0;n<70;n++){const m=(lo+hi)/2;if(on(m))hi=m;else lo=m}
+  return hi;
+}
+function compareOffers(st){
+  const A=offerModel(st,"A"),B=offerModel(st,"B");if(!A.ok||!B.ok)return {A,B,ok:false};
+  const diff=E=>foundersGet(A.M,E)-foundersGet(B.M,E),sign=E=>{const a=foundersGet(A.M,E),b=foundersGet(B.M,E);return Math.abs(a-b)<=Math.max(1e-6,2e-4*Math.max(a,b))?0:a>b?1:-1};
+  const top=Math.max(A.r.post,B.r.post),max=twoDigits(top*3);
+  // find every sale price where the better offer changes, far beyond the chart as well
+  const grid=[];for(let i=1;i<=300;i++)grid.push(max*i/300);for(let e=max*1.1;e<max*300;e*=1.1)grid.push(e);
+  const parts=[];let was=0,at=0;
+  grid.forEach(E=>{const s=sign(E);if(!s)return;if(s!==was){let x=0;if(was){let lo=at,hi=E;for(let n=0;n<60;n++){const m=(lo+hi)/2;if(diff(m)*was>0)lo=m;else hi=m}x=hi}parts.push({s,from:x})}was=s;at=E});
+  const sales=[...new Set([.25,.5,1,1.5,2,3].map(m=>twoDigits(top*m)))].map(E=>({E,a:foundersGet(A.M,E),b:foundersGet(B.M,E)}));
+  return {A,B,ok:true,parts,max,sales,own:x=>founderShare(x.M,x.M.stages[x.M.stages.length-1])};
+}
+const whoWins=s=>s>0?"Offer A":"Offer B";
+function offerVerdict(C){
+  const p=C.parts;
+  if(!p.length)return "Both offers pay the founders the same.";
+  if(p.length===1)return `${whoWins(p[0].s)} is as good or better for the founders at every sale price.`;
+  const post=Math.max(C.A.r.post,C.B.r.post);
+  if(p.length===2&&p[1].from>post*5)return `${whoWins(p[0].s)} pays the founders more in any sale up to ${cr(p[1].from,0)}, which is ${nf(p[1].from/post,0)} times the new valuation.`;
+  if(p.length===2)return `Founders get more with ${whoWins(p[0].s)} if the company is sold for less than ${cr(p[1].from,0)}. Above that, ${whoWins(p[1].s)} pays them more.`;
+  return p.map((x,i)=>`${whoWins(x.s)} pays the founders more ${i===0?`below ${cr(p[1].from,0)}`:i===p.length-1?`above ${cr(x.from,0)}`:`from ${cr(x.from,0)} to ${cr(p[i+1].from,0)}`}`).join("; ")+".";
+}
+// why the offer with the bigger headline can still be the worse one
+function offerTrap(C){
+  const {A,B}=C,hi=A.r.pre>=B.r.pre?A:B,lo=hi===A?B:A;
+  if(Math.abs(A.r.pre-B.r.pre)<1e-9||!C.parts.length||whoWins(C.parts[0].s)===hi.label)return "";
+  const why=[];
+  if(num(hi.o.lp)*num(hi.o.inv)>num(lo.o.lp)*num(lo.o.inv)+1e-9)why.push(`its investor takes back ${cr(num(hi.o.lp)*num(hi.o.inv),1)} before anyone else is paid`);
+  if(hi.o.part&&!lo.o.part)why.push("its investor takes the money back and then shares in the rest too");
+  if(hi.r.poolCostCr/hi.r.pre>lo.r.poolCostCr/lo.r.pre+.015)why.push(`${cr(hi.r.poolCostCr,1)} of its valuation is new ESOP shares`);
+  return `${hi.label} has the higher valuation (${cr(hi.r.pre,0)} against ${cr(lo.r.pre,0)})${why.length?`, but ${listOf(why)}`:""}.`;
+}
+function offerFlags(X,C){
+  const o=X.o,r=X.r,f=[],own=C.own(X),was=r.fBefore;
+  if(num(o.lp)>1)f.push(`A ${nf(num(o.lp),1)}x preference takes ${cr(num(o.lp)*r.inv,1)} out first. 1x is the usual term.`);
+  if(o.part)f.push("Participating: the investor gets the money back and then shares the rest as well. Ask for non-participating.");
+  if(r.poolCostCr/r.pre>.03)f.push(`The ESOP top-up comes out of the founders’ side: the real pre-money is ${cr(r.effPre,1)}, not ${cr(r.pre,0)}.`);
+  if(r.stepUp!=null&&r.stepUp<1-1e-9)f.push(`A down round: each share costs ${pct(1-r.stepUp,0)} less than last time. Earlier investors may have anti-dilution rights, which are not counted here.`);
+  if(r.invPct>.25)f.push(`The new money owns ${pct(r.invPct)}. In India, more than 25% of the votes can block a special resolution.`);
+  if(own<.5&&was>=.5)f.push(`Founders drop below half of the company, to ${pct(own)}.`);
+  return f.length?f:["Nothing unusual in these numbers."];
+}
+const niceStep=(max,n)=>{const r=max/n,p=Math.pow(10,Math.floor(Math.log10(r)));return [1,2,2.5,5,10].map(m=>m*p).find(s=>s>=r-1e-12)};
+// what the founders get at each sale price, one line per offer. ink: the colours, as page variables or fixed for the PDF
+function offerChart(C,w,h,ink){
+  const L=54,R=62,T=14,B=36,pw=w-L-R,ph=h-T-B,pts=[];for(let i=0;i<=160;i++){const E=C.max*i/160;pts.push([E,foundersGet(C.A.M,E),foundersGet(C.B.M,E)])}
+  const top=Math.max(...pts.map(p=>Math.max(p[1],p[2])),1e-9),ys=niceStep(top,4),ymax=C.ymax=Math.ceil(top/ys-1e-9)*ys,xs=niceStep(C.max,w<460?3:5);
+  const X=E=>L+E/C.max*pw,Y=v=>T+ph-v/ymax*ph,line=k=>pts.map((p,i)=>(i?"L":"M")+X(p[0]).toFixed(1)+" "+Y(p[k]).toFixed(1)).join("");
+  let g="";
+  for(let v=0;v<=ymax+1e-9;v+=ys)g+=`<path d="M${L} ${Y(v).toFixed(1)}H${L+pw}" ${ink.line} stroke-width="1"/><text x="${L-8}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end" font-size="11.5" ${ink.muted}>${nf(v,ys<1?1:0)}</text>`;
+  for(let v=0;v<=C.max+1e-9;v+=xs)g+=`<text x="${X(v).toFixed(1)}" y="${T+ph+18}" text-anchor="middle" font-size="11.5" ${ink.muted}>${nf(v,xs<1?1:0)}</text>`;
+  g+=`<text x="${L+pw/2}" y="${h-4}" text-anchor="middle" font-size="11.5" ${ink.muted}>Sale price, ₹ crore</text>`;
+  const end=pts[pts.length-1];let ya=Y(end[1]),yb=Y(end[2]);if(Math.abs(ya-yb)<15){const m=(ya+yb)/2,up=ya<=yb?-1:1;ya=m+up*7.5;yb=m-up*7.5}
+  const cross=C.parts.slice(1).filter(p=>p.from<=C.max*.985).map(p=>{const x=X(p.from),y=Y(foundersGet(C.A.M,p.from)),right=x>L+pw*.62;return `<path d="M${x.toFixed(1)} ${y.toFixed(1)}V${T+ph}" ${ink.mutedLine} stroke-dasharray="3 3"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" ${ink.dot}/><text x="${(x+(right?-9:9)).toFixed(1)}" y="${T+ph-8}" text-anchor="${right?"end":"start"}" font-size="11.5" font-weight="600" ${ink.text}>same at ${cr(p.from,0)}</text>`}).join("");
+  return `<svg class="ochart" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" font-family="${ink.font}" role="img" aria-label="${esc(`What the founders get at each sale price. ${offerVerdict(C)}`)}">${g}<path d="${line(1)}" fill="none" ${ink.a} stroke-width="2.4" stroke-linejoin="round"/><path d="${line(2)}" fill="none" ${ink.b} stroke-width="2.4" stroke-linejoin="round"/>${cross}<text x="${L+pw+8}" y="${(ya+4).toFixed(1)}" font-size="12" font-weight="600" ${ink.text}>Offer A</text><text x="${L+pw+8}" y="${(yb+4).toFixed(1)}" font-size="12" font-weight="600" ${ink.text}>Offer B</text><g class="hair" visibility="hidden"><path d="M0 ${T}V${T+ph}" ${ink.mutedLine}/><circle class="ha" r="4.5" ${ink.dota||""}/><circle class="hb" r="4.5" ${ink.dotb||""}/></g></svg>`;
+}
+const PAGE_INK={font:"inherit",line:'style="stroke:var(--line)"',muted:'style="fill:var(--muted)"',mutedLine:'style="stroke:var(--muted)" fill="none"',text:'style="fill:var(--ink)"',a:'style="stroke:var(--oa)"',b:'style="stroke:var(--ob)"',dot:'style="fill:var(--surface);stroke:var(--ink)" stroke-width="2"',dota:'style="fill:var(--oa);stroke:var(--surface)" stroke-width="2"',dotb:'style="fill:var(--ob);stroke:var(--surface)" stroke-width="2"'};
+const PRINT_INK={font:"Arial",line:'stroke="#DCE1E8"',muted:'fill="#5E6B7D"',mutedLine:'stroke="#8A97A8" fill="none"',text:'fill="#152033"',a:'stroke="#2F55C8"',b:'stroke="#C9601A"',dot:'fill="#fff" stroke="#152033" stroke-width="2"'};
+// the rows of the comparison: label, a value per offer, and which way is better for the founders (1 more, -1 less, 0 neither)
+function offerRows(C){
+  const v=f=>[C.A,C.B].map(f),open=x=>num(x.o.lp)*x.r.inv,conv=[C.A,C.B].map(convertsAt),some=C.A.r.conv.length>0;
+  return [
+    ["Founders own after the round",v(C.own),x=>pct(x),1],
+    ["Headline pre-money",v(x=>x.r.pre),x=>cr(x),1],
+    [some?"Effective pre-money (without new ESOP shares, SAFEs and notes)":"Effective pre-money (without new ESOP shares)",v(x=>x.r.effPre),x=>cr(x),1],
+    ["Price per share",v(x=>x.r.price),x=>rs(x),1],
+    ["New investor owns",v(x=>x.r.invPct),x=>pct(x),0],
+    ["ESOP pool after the round",v(x=>x.r.poolPct),x=>pct(x),0],
+    ["Paid back first in a sale",v(open),x=>x>0?cr(x):"Nothing",-1],
+    ["Then shares in the rest too",v(x=>x.o.part?1:0),x=>x?"Yes":"No",-1],
+    ["The preference matters in sales below",conv,x=>x===Infinity?"Every sale":x>0?cr(x,0):"No sale",-1]];
+}
+const better=([a,b],dir)=>!dir||a===b||(fin(a)&&fin(b)&&Math.abs(a-b)<=1e-9*Math.max(1,Math.abs(a),Math.abs(b)))?0:(a>b?1:-1)*dir;
+function renderPlanInputs(labelsOnly){
+  const names=S.rounds.map((r,i)=>[i+1,`${roundName(i)}, in place of the numbers above`]),next=nextRoundName();
+  $("cmpAt").innerHTML=options([[0,S.rounds.length?`${next}, after ${roundName(S.rounds.length-1)}`:`${next}, your first round`],...names.reverse()],clamp(Math.round(num(S.cmp.at)),0,S.rounds.length));
+  if(labelsOnly)return;
+  ["A","B"].forEach(k=>{const o=S.cmp[k],f=(key,label,ph,extra="")=>`<label class="field">${label}<input type="number" min="0" step="any" data-o="${k}" data-k="${key}" value="${esc(o[key])}" placeholder="${ph}"${extra}></label>`;
+    $("offer"+k).innerHTML=`<h3><i class="lkey"></i>Offer ${k}</h3>
+      <label class="field">Investor<input type="text" list="investorNames" data-o="${k}" data-k="investor" value="${esc(o.investor)}" placeholder="e.g. Fund ${k==="A"?"X":"Y"}"></label>
+      <div class="row3">${f("pre","Pre-money, ₹ cr","e.g. 60")}${f("inv","Invests, ₹ cr","e.g. 15")}${f("pool","ESOP pool, %","e.g. 10",' max="60"')}</div>
+      <div class="row2"><label class="field">Liquidation pref.<select data-o="${k}" data-k="lp">${lpOptions(o.lp)}</select></label><label class="chk"><input type="checkbox" data-o="${k}" data-k="part" ${o.part?"checked":""}> Participating</label></div>`});
+  ["raise","keep","pool"].forEach(k=>{document.querySelector(`[data-p="${k}"]`).value=S.plan[k]});
+}
+function useOffer(k){
+  const X=offerModel(S,k);if(!X.ok)return;
+  const r={...X.round,lp:num(X.round.lp),investors:[{name:X.o.investor,amt:X.o.inv}]};
+  if(X.at)S.rounds[X.at-1]=r;else{addRound(r);S.cmp.at=S.rounds.length}
+  changed(true);goTo($("simulator"));
+}
+let shown=null; // the comparison on screen, for the hover line
+function renderPlan(){
+  const M=compute(),el=$("cmpOut");shown=null;
+  $("cmpTag").innerHTML=tagHTML(M.total>0&&!S.isExample||S.isExample);
+  const need=!(M.total>0)?"Enter each founder’s shares in the simulator first. Then type both offers here.":M.error&&!num(S.cmp.at)?M.error:!offerFilled(S.cmp.A)||!offerFilled(S.cmp.B)?"Type the pre-money and the investment of both offers to compare them.":"";
+  if(need)el.innerHTML=`<div class="card empty-card">${FACE}<div><h3>Nothing to Compare Yet</h3><p class="hint" style="margin:0">${esc(need)}</p></div></div>`;
+  else{
+    const C=compareOffers(S);
+    if(!C.ok){const X=C.A.ok?C.B:C.A;el.innerHTML=`<div class="err">${esc(X.label+": "+(X.M.error||"check the numbers."))}</div>`}
+    else{
+      shown=C;const tick='<span class="tick-ok" role="img" aria-label="better for the founders">✓</span>',two=(vals,f,dir)=>{const b=better(vals,dir);return `<td class="${b>0?"win":""}">${b>0?tick:""}${f(vals[0])}</td><td class="${b<0?"win":""}">${b<0?tick:""}${f(vals[1])}</td>`};
+      const head=(k,o)=>`<th><i class="lkey ${k.toLowerCase()}"></i>Offer ${k}${String(o.investor||"").trim()?`<span class="sub">${esc(cut(o.investor.trim(),22))}</span>`:""}</th>`,heads=head("A",S.cmp.A)+head("B",S.cmp.B);
+      const use=X=>`<button class="btn" data-use="${X.k}">Use ${X.label} as ${esc(X.name)}</button>`;
+      el.innerHTML=`<div class="verdict"><p>${esc(offerVerdict(C))}</p><p class="why">${esc(offerTrap(C))}</p></div>
+      <div class="cmp-grid"><div class="card"><h3>What the Founders Get, by Sale Price</h3><p class="hint">₹ crore, after every investor has taken what they are owed. <span class="ck"><i class="lkey a"></i>Offer A</span> <span class="ck"><i class="lkey b"></i>Offer B</span></p><div class="chart" id="cmpChart" tabindex="0" aria-label="Chart. Use the left and right arrow keys to read values.">${offerChart(C,Math.max(300,Math.min(640,(el.clientWidth||640)>820?Math.round(el.clientWidth*.52):el.clientWidth-34)),290,PAGE_INK)}<div class="ctip" hidden></div></div></div>
+        <div class="card"><h3>In a Sale, Founders Get</h3><div class="tbl fit"><table><thead><tr><th>Sale price</th>${heads}</tr></thead><tbody>${C.sales.map(x=>`<tr><td>${cr(x.E,0)}</td>${two([x.a,x.b],v=>cr(v,1),1)}</tr>`).join("")}</tbody></table></div><p class="hint" style="margin:10px 0 0">${tick} marks the better number for the founders.</p></div></div>
+      <div class="tbl fit"><table><thead><tr><th>The terms</th>${heads}</tr></thead><tbody>${offerRows(C).map(([l,vals,f,dir])=>`<tr><td>${l}</td>${two(vals,f,dir)}</tr>`).join("")}</tbody></table></div>
+      <div class="cmp-grid flags">${[C.A,C.B].map(X=>`<div class="card"><h3><i class="lkey ${X.k.toLowerCase()}"></i>Before You Sign ${X.label}</h3><ul>${offerFlags(X,C).map(t=>`<li>${esc(t)}</li>`).join("")}</ul>${use(X)}</div>`).join("")}</div>
+      <p class="hint" style="margin:12px 0 0">Numbers are only half of a term sheet. Board seats, veto rights, anti-dilution, founder vesting and exit rights matter as much. Have a lawyer read it before you sign.</p>`;
+    }
+  }
+  renderNeed(M);
+}
+// the lowest pre-money at which the founders still hold `keep` after the next round
+function preNeeded(st,raise,keep,pool){
+  const n=st.rounds.length,round=pre=>({name:"Next",pre,pool,lp:1,part:false,investors:[{name:"New investor",amt:raise}]});
+  const share=pre=>{const M=compute({...st,rounds:[...st.rounds,round(pre)]});return M.rounds.length===n+1?founderShare(M,M.stages[n+1]):0};
+  const most=share(raise*1e9);if(!(keep<most-1e-7))return {most};
+  let lo=0,hi=raise;while(share(hi)<keep)hi*=2;
+  for(let i=0;i<48;i++){const m=(lo+hi)/2;if(share(m)<keep)lo=m;else hi=m}
+  return {pre:hi,most};
+}
+function renderNeed(M){
+  const el=$("planOut"),raise=num(S.plan.raise),keep=num(S.plan.keep)/100,pool=clamp(num(S.plan.pool),0,MAX_POOL),last=M.rounds[M.rounds.length-1];
+  if(!(M.total>0)||M.error){el.innerHTML=`<p class="hint">${esc(M.total>0?M.error:"Enter each founder’s shares in the simulator first.")}</p>`;return}
+  if(!(raise>0)||!(keep>0)){el.innerHTML=`<p class="hint">Type how much you want to raise and how much the founders should keep.</p>`;return}
+  const now=founderShare(M,M.stages[M.stages.length-1]),N=preNeeded(S,raise,keep,pool);
+  const grid=[raise/2,raise,raise*1.5],keeps=[keep-.1,keep-.05,keep].filter(k=>k>.005);
+  const table=`<div class="tbl fit"><table><thead><tr><th>Founders keep</th>${grid.map(r=>`<th>if you raise ${cr(r,1)}</th>`).join("")}</tr></thead><tbody>${keeps.map(k=>`<tr${k===keep?' class="key"':""}><td>${pct(k,1)}</td>${grid.map(r=>{const x=preNeeded(S,r,k,pool);return `<td>${x.pre?cr(x.pre,x.pre<100?1:0):"not possible"}</td>`}).join("")}</tr>`).join("")}</tbody></table></div><p class="hint" style="margin:10px 0 0">The pre-money you would need, with an ESOP pool of ${nf(pool,1)}% after the round.</p>`;
+  if(!N.pre){el.innerHTML=`<div class="need"><b>No valuation gets you there.</b><p>Founders own ${pct(now)} today. With a ${nf(pool,1)}% ESOP pool after the round, the most they can keep is just under ${pct(N.most)}, even at a very high price. Aim lower, or agree a smaller pool.</p></div>${table}`;return}
+  const post=N.pre+raise,x=last?N.pre/last.post:null;
+  el.innerHTML=`<div class="need"><span>You need a pre-money of at least</span><b>${cr(N.pre,N.pre<100?1:0)}</b><p>That makes ${cr(post,post<100?1:0)} post-money, with the new investor at ${pct(raise/post)}.${last?` It is ${x>=1?`${nf(x,1)} times`:`only ${pct(x,0)} of`} your last post-money (${cr(last.post,0)}).${x>3?" That is a big step up. Raising less, keeping less or agreeing a smaller ESOP pool brings it down.":x<1?" You could accept a lower valuation than last time and still keep this much, though earlier investors may object to a down round.":""}`:""}</p></div>${table}`;
+}
+// the line that follows the pointer over the chart
+function readChart(E){
+  const box=$("cmpChart"),C=shown;if(!box||!C)return;const svg=box.querySelector("svg"),tip=box.querySelector(".ctip"),hair=svg.querySelector(".hair");
+  if(E==null){hair.setAttribute("visibility","hidden");tip.hidden=true;box.dataset.e="";return}
+  E=clamp(E,0,C.max);box.dataset.e=E;const w=svg.viewBox.baseVal.width,h=svg.viewBox.baseVal.height,a=foundersGet(C.A.M,E),b=foundersGet(C.B.M,E);
+  const L=54,R=62,T=14,B=36,pw=w-L-R,ph=h-T-B,x=L+E/C.max*pw,Y=v=>T+ph-v/C.ymax*ph;
+  hair.setAttribute("visibility","visible");hair.querySelector("path").setAttribute("d",`M${x} ${T}V${T+ph}`);
+  [[".ha",a],[".hb",b]].forEach(([q,v])=>{const c=hair.querySelector(q);c.setAttribute("cx",x);c.setAttribute("cy",Y(v))});
+  tip.innerHTML=`<div>Sold for <b>${cr(E,0)}</b></div><div><i class="lkey a"></i><b>${cr(a,1)}</b> Offer A</div><div><i class="lkey b"></i><b>${cr(b,1)}</b> Offer B</div>`;tip.hidden=false;
+  const k=svg.getBoundingClientRect().width/w,px=x*k;tip.style.left=(px+tip.offsetWidth+14>box.clientWidth?px-tip.offsetWidth-10:px+10)+"px";tip.style.top="16px";
+}
+document.addEventListener("pointermove",e=>{const b=e.target.closest&&e.target.closest("#cmpChart");if(!b||!shown){if($("cmpChart")&&$("cmpChart").dataset.e&&document.activeElement!==$("cmpChart"))readChart(null);return}const r=b.querySelector("svg").getBoundingClientRect(),w=b.querySelector("svg").viewBox.baseVal.width,x=(e.clientX-r.left)/r.width*w;readChart((x-54)/(w-116)*shown.max)});
+document.addEventListener("keydown",e=>{if(e.target.id!=="cmpChart"||!shown||!["ArrowLeft","ArrowRight"].includes(e.key))return;e.preventDefault();readChart((num(e.target.dataset.e)||shown.max/2)+(e.key==="ArrowRight"?1:-1)*shown.max/40)});
+document.addEventListener("focusin",e=>{if(e.target.id==="cmpChart"&&shown&&!e.target.dataset.e)readChart(shown.max/2)});
+document.addEventListener("focusout",e=>{if(e.target.id==="cmpChart")readChart(null)});
+let lastW=window.innerWidth;window.addEventListener("resize",()=>{if(window.innerWidth!==lastW){lastW=window.innerWidth;clearTimeout(window.__rz);window.__rz=setTimeout(renderPlan,150)}});
 
 /* ---------- pizza story ---------- */
 const SLICES={};
-const htype=h=>h.type==="founder"?"Founder":h.type==="advisor"?"Mentor / advisor":h.type==="pool"?"ESOP pool (employees)":`${h.round||"Round"} investor`;
+const htype=h=>h.type==="founder"?"Founder":h.type==="advisor"?"Mentor / advisor":h.type==="pool"?"ESOP pool (employees)":`Investor: ${h.via.join(", ")}`;
 function pizzaSVG(shares,holders,rad,si,post,label){
   const C=100,tot=Object.values(shares).reduce((a,b)=>a+b,0)||1;
   const pt=(r,a)=>[C+r*Math.cos(a),C+r*Math.sin(a)];
@@ -968,10 +1338,10 @@ function renderStory(){
       const adv=advAt(0);const poolSh=(st.shares.pool||0)>0;
       cap=`Day one. The founders own ${f>=0.999?"the whole pizza":pct(f,1)+" of the pizza"}${adv.length?` (${esc(adv.join(" and "))} got a sliver for the advice)`:""}${poolSh?", and an ESOP pool is set aside from the start":""}. It’s worth roughly nothing, but it smells amazing.`;
     }else{
-      const inv=M.holders.find(h=>h.key==="r"+(i-1));const adv=advAt(i);
-      const down=r.stepUp!=null&&r.stepUp<1;
-      cap=`${down?"Uh oh, a down round.":openers[(i-1)%openers.length]} ${esc(inv?inv.name:r.name+" investor")} puts in ${cr(r.inv,1)} at a ${cr(r.post,0)} post-money and takes ${pct(r.invPct,1)}.`;
+      const adv=advAt(i),who=r.investors.map(v=>v.name),many=who.length>1,down=r.stepUp!=null&&r.stepUp<1;
+      cap=`${down?"Uh oh, a down round.":openers[(i-1)%openers.length]} ${esc(who.length>3?`${who.slice(0,2).join(", ")} and ${who.length-2} others`:listOf(who))} ${many?"put":"puts"} in ${cr(r.inv,1)} at a ${cr(r.post,0)} post-money and ${many?"take":"takes"} ${pct(r.invPct,1)}.`;
       if(r.poolCostCr>0.0001)cap+=` The ESOP pool is topped up first (worth ${cr(r.poolCostCr,1)}), and only existing owners pay for it.`;
+      if(r.conv.length)cap+=r.conv.length>1?` The SAFEs and notes turn into shares worth ${cr(r.convCr,1)}.`:` The ${KINDS[r.conv[0].kind].replace("Conv","conv")} from ${esc(r.conv[0].name)} turns into shares worth ${cr(r.convCr,1)}.`;
       if(adv.length)cap+=` ${esc(adv.join(" and "))} join${adv.length>1?"":"s"} as mentor${adv.length>1?"s":""}.`;
       cap+=` Founders now own ${pct(f,1)}, worth about ${cr(f*r.post,1)} on paper.`;
     }
@@ -1039,11 +1409,10 @@ function renderHero(M){
   $("hcLbl").textContent=last?`after ${last.name}`:"at founding";
   $("heroLegend").innerHTML=hs.map(h=>`<span class="lg" data-hover="h:${h.key}" tabindex="0"><i class="sw" style="background:${h.color}"></i>${esc(h.name)}</span>`).join("")+`<span class="tap-hint">Hover or tap a slice to see who owns it</span>`;
   const hp=$("hcPct"),hm=$("hcMid"),hl=$("hcLbl");if(hp){hp.dataset.d=hp.textContent||pct(fEnd,0);}
-  const raised=M.rounds.reduce((s,r)=>s+r.inv,0);
-  $("tick1").innerHTML=`<span class="muted">Raised in ${M.rounds.length} round${M.rounds.length===1?"":"s"}</span><b>${cr(raised,0)}</b>`;
-  $("tick2").innerHTML=last?`<span class="muted"><i style="background:${INV_C[(M.rounds.length-1)%INV_C.length]}"></i>${esc(last.name)}</span><b>${cr(last.inv,0)} at ${cr(last.post,0)} post</b>`:"";
-  const big=M.rounds.reduce((a,r)=>r.poolCostCr>(a?a.poolCostCr:0)?r:a,null);
-  $("tick3").innerHTML=big&&big.poolCostCr>0?`<span class="muted">${esc(big.name)} effective pre-money</span><b>${cr(big.effPre,1)} vs ${cr(big.pre,0)} headline</b>`:`<span class="muted">Founders own</span><b>${pct(fEnd)}</b>`;
+  $("tick1").innerHTML=`<span class="muted">Raised ${raisedText(M)}</span><b>${cr(M.raised,M.raised<100?1:0)}</b>`;
+  $("tick2").innerHTML=last?`<span class="muted"><i style="background:${M.holders.find(h=>h.key===last.investors[0].key).color}"></i>${esc(last.name)}</span><b>${cr(last.inv,0)} at ${cr(last.post,0)} post</b>`:"";
+  const big=quietRound(M);
+  $("tick3").innerHTML=big?`<span class="muted">${esc(big.name)} effective pre-money</span><b>${cr(big.effPre,1)} vs ${cr(big.pre,0)} headline</b>`:`<span class="muted">Founders own</span><b>${pct(fEnd)}</b>`;
 }
 
 function fileName(ext){return (S.company||"cap_table").replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"_")+"_CapView."+ext}
@@ -1092,15 +1461,15 @@ function downloadXlsx(){
 
 /* ================= designed PDF report ================= */
 const MAXROWS=12; // charts show the biggest holders and group the rest; the tables list everyone
-function topHolders(M,val){
-  const hs=M.holders.filter(h=>h.shares>0);if(hs.length<=MAXROWS)return hs.map(h=>({name:h.name,color:h.color,v:val(h)}));
-  const keep=new Set([...hs].sort((a,b)=>val(b)-val(a)).slice(0,MAXROWS-1));const rest=hs.filter(h=>!keep.has(h));
+function topHolders(M,val,max=MAXROWS){
+  const hs=M.holders.filter(h=>h.shares>0);if(hs.length<=max)return hs.map(h=>({name:h.name,color:h.color,v:val(h)}));
+  const keep=new Set([...hs].sort((a,b)=>val(b)-val(a)).slice(0,max-1));const rest=hs.filter(h=>!keep.has(h));
   return hs.filter(h=>keep.has(h)).map(h=>({name:h.name,color:h.color,v:val(h)})).concat({name:`${rest.length} others`,color:"#B9C2CE",v:rest.reduce((s,h)=>s+val(h),0)});
 }
 function rDonut(M,size){
   const R=78,C=2*Math.PI*R;let off=0;
   const fEnd=founderShare(M,M.stages[M.stages.length-1]);
-  const g=topHolders(M,h=>h.shares/M.total).map(h=>{const len=h.v*C;const c=`<circle cx="100" cy="100" r="${R}" fill="none" stroke="${h.color}" stroke-width="36" stroke-dasharray="${Math.max(0,len-1.2).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}"/>`;off+=len;return c}).join("");
+  const g=topHolders(M,h=>h.shares/M.total,9).map(h=>{const len=h.v*C;const c=`<circle cx="100" cy="100" r="${R}" fill="none" stroke="${h.color}" stroke-width="36" stroke-dasharray="${Math.max(0,len-1.2).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}"/>`;off+=len;return c}).join("");
   return `<svg width="${size}" height="${size}" viewBox="0 0 200 200"><circle cx="100" cy="100" r="${R}" fill="none" stroke="#E6EAF0" stroke-width="36"/><g transform="rotate(-90 100 100)">${g}</g><text x="100" y="98" text-anchor="middle" font-family="Instrument Serif,Georgia,serif" font-size="34" fill="#152033">${pct(fEnd,0)}</text><text x="100" y="117" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#5E6B7D">founders own</text></svg>`;
 }
 const cut=(s,n)=>s.length>n?s.slice(0,n-1)+"…":s;
@@ -1143,6 +1512,7 @@ function reportPager(box,top,foot){
     const add=r=>{const x=row(r);t.tBodies[0].appendChild(x);return x};
     let i=0;for(;i<Math.min(3,rows.length);i++)add(rows[i]);
     if(!fits()&&had){if(h)h.remove();t.remove();next();if(h)flow.appendChild(h);flow.appendChild(t)}
+    if(rows.length<=12){for(;i<rows.length;i++)add(rows[i]);if(!fits()&&had&&t.parentNode.children.length>(h?2:1)){if(h)h.remove();t.remove();next();if(h)flow.appendChild(h);flow.appendChild(t)}}
     for(;i<rows.length;i++){const x=add(rows[i]);if(!fits()){x.remove();next();t=mk();flow.appendChild(t);add(rows[i])}}
     if(after)put(after);
   }
@@ -1167,25 +1537,25 @@ async function downloadReport(btn){
 async function buildReport(M,box){
   const co=S.company||"Your startup";const today=new Date().toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"});
   const last=M.rounds[M.rounds.length-1];const live=M.holders.filter(h=>h.shares>0);
-  const fEnd=founderShare(M,M.stages[M.stages.length-1]);const raised=M.rounds.reduce((s,r)=>s+r.inv,0);
+  const fEnd=founderShare(M,M.stages[M.stages.length-1]);
   const P=reportPager(box,()=>`<div class="cv-top"><span class="cv-mini">${LOGO_CV}<b>Cap<i>View</i></b></span><span>${esc(co)} · ${today}</span></div>`,(n,of)=>`<div class="cv-foot"><span>CapView · ${esc(co)} · Cap Table Report</span><span>${n} / ${of}</span></div>`);
   const maxP=Math.max(1,...M.rounds.map(r=>r.post));
   const moral=(t=>t[0].toUpperCase()+t.slice(1))(moralOf(M));
-  const big=M.rounds.reduce((a,r)=>r.poolCostCr>(a?a.poolCostCr:0)?r:a,null);
+  const big=quietRound(M);
   const invs=live.filter(h=>h.type==="investor"),founders=M.holders.filter(h=>h.type==="founder"),advs=M.holders.filter(h=>h.type==="advisor");
   const exit=last?(fin(S.exit)&&S.exit>0?S.exit:last.post):null;
-  const W2=exit!=null&&invs.length?waterfall(M,exit,S.seniority):null;
+  const W2=exit!=null&&invs.length?waterfall(M,exit):null;
   const fGet=W2&&exit>0?founders.reduce((s,h)=>s+(W2.out[h.key]||0),0)/exit:null;
   const verdict=verdictOf(M);
   // ---- page 1: the summary
   P.first(`<div class="cv-band"><div><span class="cv-tag">CAP TABLE REPORT</span><h1>${esc(co)}</h1><span class="cv-sub">${today} · Prepared with CapView by Kunal Jain</span></div><div class="cv-logo">${LOGO_CV.replace('width="34" height="34"','width="54" height="54"')}<b>Cap<i>View</i></b></div></div>
-    <div class="cv-kpis">${[["Founders own today",pct(fEnd,1)],["Total raised",M.rounds.length?cr(raised,1):"—"],["Latest post-money",last?cr(last.post,1):"—"],["Price per share",last?"₹"+nf(last.price,0):"—"],["Funding rounds",String(M.rounds.length)],["Shareholders",String(live.length)]].map(([k,v2])=>`<div><span>${k}</span><b>${v2}</b></div>`).join("")}</div>`,"p1");
+    <div class="cv-kpis">${[["Founders own today",pct(fEnd,1)],["Total raised",M.raised>0?cr(M.raised,1):"—"],["Latest post-money",last?cr(last.post,1):"—"],["Price per share",last?"₹"+nf(last.price,0):"—"],["Funding rounds",String(M.rounds.length)],["Shareholders",String(live.length)]].map(([k,v2])=>`<div><span>${k}</span><b>${v2}</b></div>`).join("")}</div>`,"p1");
   P.put(`<div class="cv-two">
-      <div class="cv-card cv-donut"><h3>Who Owns What Today</h3><div class="cv-dw">${rDonut(M,190)}<table class="cv-leg">${topHolders(M,h=>h.shares/M.total).map(h=>`<tr><td><i style="background:${h.color}"></i>${esc(cut(h.name,24))}</td><td>${pct(h.v,1)}</td></tr>`).join("")}</table></div>
+      <div class="cv-card cv-donut"><h3>Who Owns What Today</h3><div class="cv-dw">${rDonut(M,190)}<table class="cv-leg">${topHolders(M,h=>h.shares/M.total,9).map(h=>`<tr><td><i style="background:${h.color}"></i>${esc(cut(h.name,17))}</td><td>${pct(h.v,1)}</td></tr>`).join("")}</table></div>
         <div class="cv-verdict" style="border-color:${verdict[1]};color:${verdict[1]}">${esc(verdict[0])}</div></div>
       <div class="cv-card"><h3>The Story in One Line</h3><p class="cv-moral">${esc(moral)}</p>
-        ${big&&big.poolCostCr>0?`<div class="cv-call"><b>The quiet cost:</b> in ${esc(big.name)}, topping up the ESOP pool before the round took ${cr(big.poolCostCr,1)} out of the ${cr(big.pre,0)} headline pre-money. Founders effectively sold at ${cr(big.effPre,1)}.</div>`:""}
-        ${fin(fGet)?`<div class="cv-call"><b>At a ${cr(exit,0)} exit:</b> founders own ${pct(fEnd,0)} but would receive ${pct(fGet,0)} of the proceeds${fEnd-fGet>0.005?", because investor preferences are paid first":""}.</div>`:""}</div>
+        ${big?`<div class="cv-call"><b>The quiet cost:</b> the ${cr(big.pre,0)} headline pre-money of ${esc(big.name)} includes ${quietParts(big)}. The shares already there were valued at ${cr(big.effPre,1)}.</div>`:""}
+        ${fin(fGet)?`<div class="cv-call"><b>At a ${cr(exit,0)} exit:</b> founders own ${pct(fEnd,0)} and would receive ${pct(fGet,0)} of the proceeds${fEnd-fGet>0.005?", because investor preferences are paid first":fGet-fEnd>0.005?", because unused options are cancelled":""}.</div>`:""}</div>
     </div>`);
   const pizza=(st,i)=>{const r=i?M.rounds[i-1]:null;const rad=r?38+52*Math.sqrt(r.post/maxP):38;return `<div class="cv-pzc"><b>${esc(cut(st.label,per>6?10:16))}</b>${pizzaSVG(st.shares,M.holders,rad,"r"+i,r?r.post:null,st.label).replace("<svg ",`<svg width="${size}" height="${size}" `).replace('viewBox="-12 -12 224 224"','viewBox="0 0 200 200"')}<span>${per>6?"":"Founders "}${pct(founderShare(M,st),0)}</span><small>${r?cr(r.post,0)+(per>6?"":" post"):"An idea"}</small></div>`};
   const per=M.stages.length>6?8:6,wide=Math.min(per,M.stages.length),size=Math.min(118,Math.floor((710-10*(wide-1))/wide)-22),cards=M.stages.map(pizza);
@@ -1200,28 +1570,41 @@ async function buildReport(M,box){
       M.holders.filter(h=>h.shares>0||h.type==="founder").map(h=>`<tr><td><i style="background:${h.color}"></i>${esc(h.name)}<small>${esc(htype(h))}</small></td>${sts.map(st=>{const tot=Object.values(st.shares).reduce((x,y)=>x+y,0)||1;const v=st.shares[h.key];return `<td>${v!=null&&v>0?pct(v/tot,1):"–"}</td>`}).join("")}${end?`<td>${nf(h.shares,0)}</td>`:""}</tr>`)
       .concat(`<tr class="tot"><td>Total</td>${sts.map(()=>"<td>100%</td>").join("")}${end?`<td>${nf(M.total,0)}</td>`:""}</tr>`),"",live.length>10?"tight":"");
   }
-  if(M.rounds.length)P.table("Round Economics",`<tr><th>Round</th><th>Pre-money</th><th>Raised</th><th>Post-money</th><th>Price / share</th><th>Step-up</th><th>Investor stake</th><th>Effective pre-money</th><th>Founders</th></tr>`,M.rounds.map(r=>`<tr><td>${esc(r.name)}</td><td>${cr(r.pre,1)}</td><td>${cr(r.inv,1)}</td><td>${cr(r.post,1)}</td><td>₹${nf(r.price,0)}</td><td>${r.stepUp?nf(r.stepUp,1)+"x":"–"}</td><td>${pct(r.invPct,1)}</td><td>${cr(r.effPre,1)}</td><td>${pct(r.fBefore,0)} → ${pct(r.fAfter,0)}</td></tr>`),`<p class="cv-note">Effective pre-money removes the value of new ESOP shares created just before each round (the option pool shuffle).</p>`);
+  if(M.rounds.length)P.table("Round Economics",`<tr><th>Round</th><th>Pre-money</th><th>Raised</th><th>Post-money</th><th>Price / share</th><th>Step-up</th><th>New investors</th><th>Effective pre-money</th><th>Founders</th></tr>`,M.rounds.map(r=>`<tr><td>${esc(r.name)}</td><td>${cr(r.pre,1)}</td><td>${cr(r.inv,1)}</td><td>${cr(r.post,1)}</td><td>₹${nf(r.price,0)}</td><td>${r.stepUp?nf(r.stepUp,1)+"x":"–"}</td><td>${pct(r.invPct,1)}</td><td>${cr(r.effPre,1)}</td><td>${pct(r.fBefore,0)} → ${pct(r.fAfter,0)}</td></tr>`),`<p class="cv-note">Effective pre-money leaves out the new ESOP shares created just before each round (the option pool shuffle)${M.rounds.some(r=>r.conv.length)?" and the SAFEs and notes that turned into shares":""}.</p>`);
   else P.put(`<p class="cv-note">No funding rounds entered yet.</p>`);
+  const cvs=M.rounds.flatMap((r,i)=>r.conv.map(c=>({c,r,tot:sumBy(Object.values(M.stages[i+1].shares),x=>x)})));
+  P.table("SAFEs and Convertible Notes",`<tr><th>Investor</th><th>Type</th><th>Put in</th><th>Converted in</th><th>Price paid</th><th>Set by</th><th>Round price</th><th>Owned after</th></tr>`,cvs.map(({c,r,tot})=>`<tr><td>${esc(c.name)}</td><td>${KINDS[c.kind]}</td><td>${cr(c.amt,2)}</td><td>${esc(r.name)}</td><td>${rs(c.price*CR)}</td><td>${byText(c)}</td><td>${rs(r.price)}</td><td>${pct(c.shares/tot,1)}</td></tr>`),
+    M.waiting.length?`<p class="cv-note">Not converted yet, so not in this cap table: ${esc(listOf(M.waiting.map(c=>`${c.name} (${cr(c.amt,2)})`)))}.</p>`:"");
+  if(!cvs.length&&M.waiting.length)P.put(`<p class="cv-note">SAFEs and notes not converted yet, so not in this cap table: ${esc(listOf(M.waiting.map(c=>`${c.name} (${cr(c.amt,2)})`)))}.</p>`);
   const held=advs.filter(h=>h.shares>0),ups=M.rounds.filter(r=>r.X>0);
   P.put(`<div class="cv-two" style="margin-top:14px"><div class="cv-card"><h3>Mentors &amp; Advisors</h3>${held.length?`<table class="cv-t sm"><thead><tr><th>Name</th><th>Granted</th><th>Stake today</th></tr></thead><tbody>${held.map(h=>`<tr><td>${esc(h.name)}</td><td>${h.grantedAt?"Before "+esc((M.rounds[h.grantedAt-1]||{}).name||"round"):"At founding"}</td><td>${pct(h.shares/M.total,2)}</td></tr>`).join("")}</tbody></table>`:`<p class="cv-note" style="margin:0">No mentor equity in this cap table.</p>`}</div>
     <div class="cv-card"><h3>ESOP Pool</h3><ul class="cv-ul"><li>Pool today: <b>${pct((M.pool.shares||0)/M.total,1)}</b> of the company (${nf(M.pool.shares||0,0)} shares).</li>${ups.length>4?`<li>Topped up in ${ups.length} rounds, worth ${cr(ups.reduce((s,r)=>s+r.poolCostCr,0),1)} in all at the round prices.</li>`:ups.map(r=>`<li>${esc(r.name)}: topped up by ${nf(r.X,0)} shares, worth ${cr(r.poolCostCr,1)} at the round price.</li>`).join("")}</ul></div></div>`);
   // ---- section 3: the exit
   P.section(3,"Who Gets Paid at Exit","The waterfall, the sensitivity and the fine print");
   if(W2){
-    const takes=h=>h.type==="investor"?(h.part?"Pref + shares":W2.conv[h.key]?"Converts":`${nf(h.lp,1)}x pref`):"Common";
-    const head=`<tr><th>Holder</th><th>Owns</th><th>Gets</th><th>Takes</th><th>Return</th></tr>`,many=live.length>MAXROWS;
+    const takes=h=>{const k=takesOf(W2,h);return k.more?k.more:k.text.replace("preference","pref")};
+    const head=`<tr><th>Holder</th><th>Owns</th><th>Gets</th><th>Takes</th><th>Return</th></tr>`,many=live.length>MAXROWS||live.some(h=>takesOf(W2,h).more);
     const rows=live.map(h=>{const v=W2.out[h.key]||0;return `<tr><td>${esc(many?h.name:cut(h.name,20))}</td><td>${pct(h.shares/M.total,1)}</td><td>${many?cr(v,1)+" · ":""}${pct(v/exit,1)}</td><td>${takes(h)}</td><td>${h.type==="investor"&&h.invested>0?nf(v/h.invested,2)+"x":"–"}</td></tr>`});
-    const sale=`<div class="cv-card"><h3>Sale of ${cr(exit,0)}</h3><p class="cv-note" style="margin:0 0 8px">${S.seniority==="pari"?"Pari passu":"Stacked, latest round paid first"} · ${invs.map(h=>`${esc(h.round)}: ${h.lp?nf(h.lp,1)+"x":"no"} pref${h.part?", participating":""}`).join(" · ")}</p>${rPayBars(M,W2.out,many?660:330)}</div>`;
+    const sale=`<div class="cv-card"><h3>Sale of ${cr(exit,0)}</h3><p class="cv-note" style="margin:0 0 8px">${S.seniority==="pari"?"Pari passu":"Stacked, latest round paid first"} · ${M.rounds.map(r=>`${esc(r.name)}: ${r.lp?nf(r.lp,1)+"x":"no"} pref${r.part?", participating":""}`).join(" · ")}${M.use<1?` · ${pct(M.use,0)} of the ESOP pool given out`:""}</p>${rPayBars(M,W2.out,many?660:330)}</div>`;
     if(many){P.put(sale);P.table("Who Takes What",head,rows)}
     else P.put(`<div class="cv-two">${sale}<div class="cv-card"><h3>Who Takes What</h3><table class="cv-t sm"><thead>${head}</thead><tbody>${rows.join("")}</tbody></table></div></div>`);
-    const totInv=invs.reduce((s,h)=>s+h.invested,0),sumOf=(w,hs)=>hs.reduce((s,h)=>s+(w[h.key]||0),0);
-    const xs=[0.5,1,2,3,5].map(m=>m*totInv).concat([last.post,last.post*2]).filter((v,i,a)=>a.indexOf(v)===i).sort((a,b)=>a-b);
     P.table("How the Split Changes With the Exit Value",`<tr><th>Exit value</th><th>Founders get</th><th>Founders’ share</th><th>Investors get</th><th>ESOP pool gets</th><th>Mentors get</th></tr>`,
-      xs.map(v=>{const w=waterfall(M,v,S.seniority).out,fg=sumOf(w,founders);return `<tr><td>${cr(v,0)}${Math.abs(v-last.post)<1e-9?" <em>latest post-money</em>":""}</td><td>${cr(fg,1)}</td><td>${pct(v>0?fg/v:0,0)}</td><td>${cr(sumOf(w,invs),1)}</td><td>${cr(w.pool||0,1)}</td><td>${cr(sumOf(w,advs),1)}</td></tr>`}),
+      saleValues(M).list.map(v=>{const w=waterfall(M,v),fg=sumOut(M,w,"founder");return `<tr><td>${cr(v,0)}${Math.abs(v-last.post)<1e-9?" <em>latest post-money</em>":""}</td><td>${cr(fg,1)}</td><td>${pct(v>0?fg/v:0,0)}</td><td>${cr(sumOut(M,w,"investor"),1)}</td><td>${cr(w.out.pool||0,1)}</td><td>${cr(sumOut(M,w,"advisor"),1)}</td></tr>`}),
       `<p class="cv-note">Low exits are where liquidation preferences bite; at high exits investors convert and ownership decides.</p>`);
   }else P.put(`<p class="cv-note">Add a funding round to model an exit.</p>`);
-  P.put(`<div class="cv-two" style="margin-top:12px"><div class="cv-card"><h3>Assumptions</h3><ul class="cv-ul"><li>The whole ESOP pool is treated as granted and exercised at exit.</li><li>Pool targets are topped up before each round (pre-money).</li><li>Mentor grants dilute everyone holding shares at the time.</li><li>No convertible notes, SAFEs, anti-dilution or secondary sales; taxes and deal costs ignored.</li></ul></div>
+  P.put(`<div class="cv-two" style="margin-top:12px"><div class="cv-card"><h3>Assumptions</h3><ul class="cv-ul"><li>${M.use<1?`${pct(M.use,0)} of the ESOP pool is given out and exercised at exit; the rest is cancelled.`:"The whole ESOP pool is treated as granted and exercised at exit."}</li><li>Pool targets are topped up before each round (pre-money).</li><li>SAFEs and notes convert before the new money, at the better of cap and discount, and get the same kind of preference shares.</li><li>No anti-dilution, participation caps or secondary sales; taxes and deal costs ignored.</li></ul></div>
       <div class="cv-card"><h3>Key Terms</h3><ul class="cv-ul"><li><b>Post-money</b> = pre-money + investment; stake = investment ÷ post-money.</li><li><b>Option pool shuffle:</b> new ESOP shares created before a round dilute only existing owners.</li><li><b>Liquidation preference:</b> investors take their money back first in a sale, if that beats their share.</li></ul></div></div>`);
+  // ---- section 4: two offers, when both are filled in
+  const C=offerFilled(S.cmp.A)&&offerFilled(S.cmp.B)&&!(M.error&&!num(S.cmp.at))?compareOffers(S):null;
+  if(C&&C.ok){
+    const cells=(vals,f,dir)=>{const b=better(vals,dir);return vals.map((v,i)=>`<td${(i?b<0:b>0)?' class="win"':""}>${f(v)}</td>`).join("")},who=k=>`<th>Offer ${k}${String(S.cmp[k].investor||"").trim()?`<br>${esc(cut(S.cmp[k].investor.trim(),18))}`:""}</th>`,heads=who("A")+who("B");
+    P.section(4,"Two Offers Compared",`${C.A.name}: what the founders keep, and what they get`);
+    P.put(`<div class="cv-card"><p class="cv-moral" style="margin:0">${esc(offerVerdict(C))}</p>${offerTrap(C)?`<p class="cv-note">${esc(offerTrap(C))}</p>`:""}</div>`);
+    P.put(`<div class="cv-card" style="margin-top:12px"><h3>What the Founders Get, by Sale Price (₹ crore)</h3>${offerChart(C,686,236,PRINT_INK)}</div>`);
+    P.put(`<div class="cv-two" style="grid-template-columns:1.5fr 1fr;margin-top:12px"><div class="cv-card"><h3>The Terms</h3><table class="cv-t sm"><thead><tr><th></th>${heads}</tr></thead><tbody>${offerRows(C).map(([l,vals,f,dir])=>`<tr><td>${l}</td>${cells(vals,f,dir)}</tr>`).join("")}</tbody></table></div>
+      <div class="cv-card"><h3>In a Sale, Founders Get</h3><table class="cv-t sm"><thead><tr><th>Sale price</th><th>Offer A</th><th>Offer B</th></tr></thead><tbody>${C.sales.map(x=>`<tr><td>${cr(x.E,0)}</td>${cells([x.a,x.b],v=>cr(v,1),1)}</tr>`).join("")}</tbody></table><p class="cv-note">Shaded figures are the better ones for the founders.</p></div></div>`);
+    P.put(`<div class="cv-two" style="margin-top:12px">${[C.A,C.B].map(X=>`<div class="cv-card"><h3>Before You Sign ${X.label}</h3><ul class="cv-ul">${offerFlags(X,C).map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`).join("")}</div>`);
+  }
   P.put(`<div class="cv-disc"><b>Disclaimer.</b> CapView is an educational tool built by Kunal Jain, a CA Finalist. This report is generated from figures entered by the user and simplified assumptions. It is not legal, tax or investment advice. Real term sheets include clauses not modelled here; consult a qualified professional before relying on any figure.</div>`);
   await P.done();return P.pages.map(p=>p.parentNode);
 }
